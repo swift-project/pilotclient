@@ -65,10 +65,6 @@ namespace swift::gui::components
         {
             return;
         }
-        if (m_currentMode == CTransponder::StateIdent)
-        {
-            emit this->transponderStateIdentEnded();
-        }
         m_currentMode = mode;
         const QString m = CTransponder::modeAsString(mode);
         QComboBox::setCurrentText(m);
