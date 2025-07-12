@@ -988,7 +988,6 @@ namespace swift::simplugin::fsxcommon
             // https://www.fsdeveloper.com/forum/threads/com-unit-receiving-status-com-transmit-x-com-test-1-and-volume.445187/
             // COM: If you're set to transmit on a unit, you WILL receive that unit.
             // Otherwise if you're NOT set to transmit on a unit, then it will only receive if COM RECEIVE ALL is true.
-            // There is no control of COM volume.
             com1.setFrequencyActive(CFrequency(simulatorOwnAircraft.com1ActiveMHz, CFrequencyUnit::MHz()));
             com1.setFrequencyStandby(CFrequency(simulatorOwnAircraft.com1StandbyMHz, CFrequencyUnit::MHz()));
             const bool comReceiveAll = dtb(simulatorOwnAircraft.comReceiveAll);
@@ -1025,6 +1024,10 @@ namespace swift::simplugin::fsxcommon
             {
                 m_lastCom1Standby.setNull();
             }
+
+#if defined(SWIFT_BUILD_MSFS_PLUGIN) || defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+            com1.setVolumeReceive(qRound(simulatorOwnAircraft.com1Volume));
+#endif
 
             const bool changedCom1 = myAircraft.getCom1System() != com1;
 
@@ -1065,6 +1068,10 @@ namespace swift::simplugin::fsxcommon
             {
                 m_lastCom2Standby.setNull();
             }
+
+#if defined(SWIFT_BUILD_MSFS_PLUGIN) || defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+            com2.setVolumeReceive(qRound(simulatorOwnAircraft.com2Volume));
+#endif
 
             const bool changedCom2 = myAircraft.getCom2System() != com2;
 

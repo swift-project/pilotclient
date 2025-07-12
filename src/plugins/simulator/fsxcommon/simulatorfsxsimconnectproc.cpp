@@ -269,7 +269,11 @@ namespace swift::simplugin::fsxcommon
             {
             case CSimConnectDefinitions::RequestOwnAircraft:
             {
-                static_assert(sizeof(DataDefinitionOwnAircraft) == 49 * sizeof(double),
+                static_assert(sizeof(DataDefinitionOwnAircraft) == 49 * sizeof(double)
+#if defined(SWIFT_BUILD_MSFS_PLUGIN) || defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+                                                                       + 2 * sizeof(double)
+#endif
+                                  ,
                               "DataDefinitionOwnAircraft has an incorrect size.");
                 const DataDefinitionOwnAircraft *ownAircaft =
                     reinterpret_cast<const DataDefinitionOwnAircraft *>(&pObjData->dwData);
