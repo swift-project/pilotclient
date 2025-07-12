@@ -193,10 +193,16 @@ namespace swift::simplugin::fsxcommon
                                              "ROTATION VELOCITY BODY Y", "Radians per second");
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraft,
                                              "ROTATION VELOCITY BODY Z", "Radians per second");
-        // FS2020
+        // MSFS 2020/2024 only. Placed at the end because non-MSFS simulators fail with these and skip them.
+        // Only access the members when using MSFS!
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraft,
                                              "INDICATED ALTITUDE CALIBRATED", "Feet");
-
+#if defined(SWIFT_BUILD_MSFS_PLUGIN) || defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraft, "COM VOLUME:1",
+                                             "Percent");
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraft, "COM VOLUME:2",
+                                             "Percent");
+#endif
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftModelInfo, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN

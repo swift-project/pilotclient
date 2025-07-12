@@ -82,6 +82,10 @@ namespace swift::simplugin::fsxcommon
         // 48
         double altitudeCalibratedFt; //!< Altitude without temperature effect (ft, FS2020)
         // 49
+#if defined(SWIFT_BUILD_MSFS_PLUGIN) || defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+        double com1Volume; //!< COM1 volume (MSFS)
+        double com2Volume; //!< COM2 volume (MSFS)
+#endif
     };
 
     //! Data struct of aircraft position

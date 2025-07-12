@@ -169,9 +169,10 @@ namespace swift::gui::components
         }
 
         // The CockpitComForm triggering this slot only includes frequencies and transponder mode/code.
-        // Everything else is left as default default (especially radio volume and TX/RX state).
-        CComSystem com1 = sGui->getIContextOwnAircraft()->getOwnAircraft().getCom1System();
-        CComSystem com2 = sGui->getIContextOwnAircraft()->getOwnAircraft().getCom2System();
+        // Everything else is left as default (especially radio volume and TX/RX state).
+        const CSimulatedAircraft aircraft = sGui->getIContextOwnAircraft()->getOwnAircraft();
+        CComSystem com1 = aircraft.getCom1System();
+        CComSystem com2 = aircraft.getCom2System();
         com1.setFrequencyActive(ownAircraft.getCom1System().getFrequencyActive());
         com1.setFrequencyStandby(ownAircraft.getCom1System().getFrequencyStandby());
         com2.setFrequencyActive(ownAircraft.getCom2System().getFrequencyActive());
