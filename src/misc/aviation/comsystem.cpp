@@ -262,6 +262,12 @@ namespace swift::misc::aviation
         {
             return CFrequency::null();
         }
+        if (!isValidComFrequency(comFreq))
+        {
+            // an out of range value must not be clamped into the
+            // civil aviation range
+            return CFrequency::null();
+        }
         roundToChannelSpacing(comFreq, ChannelSpacing8_33KHz);
         return isValidComFrequency(comFreq) ? comFreq : CFrequency::null();
     }
