@@ -10,7 +10,7 @@
 
 #include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 
 //! P3D versions
 enum P3DSimConnectVersion
@@ -36,18 +36,14 @@ inline bool loadAndResolveP3DSimConnectByString(const QString &version)
 {
     return loadAndResolveP3DSimConnect(stringToP3DVersion(version));
 }
+#endif
 
+#ifdef SWIFT_BUILD_MSFS_PLUGIN
 FSXCOMMON_EXPORT bool loadAndResolveMSFSimConnect();
+#endif
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
 FSXCOMMON_EXPORT bool loadAndResolveMSFS2024SimConnect();
-
-#else
-
-//! Load and resolve FSX SimConnect.
-//! \param manifestProbing  Set to true if you want to try loading from the assembly cache with manifests.
-//!                         Otherwise the library in the bin folder will be loaded.
-FSXCOMMON_EXPORT bool loadAndResolveFsxSimConnect(bool manifestProbing);
-
 #endif
 
 #endif // SWIFT_SIMPLUGIN_FSXCOMMON_SIMCONNECTSYMBOLS_H

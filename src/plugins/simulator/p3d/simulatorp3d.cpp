@@ -43,22 +43,13 @@ namespace swift::simplugin::p3d
 
     bool CSimulatorP3D::connectTo()
     {
-#ifdef Q_OS_WIN64
         if (!loadAndResolveP3DSimConnectByString(m_p3dVersion.get()))
         {
             return false;
         }
         return CSimulatorFsxCommon::connectTo();
-#else
-        if (!loadAndResolveFsxSimConnect(true))
-        {
-            return false;
-        }
-        return CSimulatorFsxCommon::connectTo();
-#endif
     }
 
-#ifdef Q_OS_WIN64
     void CSimulatorP3D::SimConnectProc(SIMCONNECT_RECV *pData, DWORD cbData, void *pContext)
     {
         CSimulatorP3D *simulatorP3D = static_cast<CSimulatorP3D *>(pContext);
@@ -316,30 +307,14 @@ namespace swift::simplugin::p3d
 
         return isOk(hr1, hr2, hr3, hr4);
     }
-#else
-    HRESULT CSimulatorP3D::initEventsP3D() { return s_ok(); }
-
-    void CSimulatorP3D::SimConnectProc(SIMCONNECT_RECV *pData, DWORD cbData, void *pContext)
-    {
-        CSimulatorFsxCommon::SimConnectProc(pData, cbData, pContext);
-    }
-#endif
 
     void CSimulatorP3DListener::startImpl()
     {
-#ifdef Q_OS_WIN64
         if (!loadAndResolveP3DSimConnectByString(m_p3dVersion.get()))
         {
             return;
         }
         CSimulatorFsxCommonListener::startImpl();
-#else
-        if (!loadAndResolveFsxSimConnect(true))
-        {
-            return;
-        }
-        CSimulatorFsxCommonListener::startImpl();
-#endif
     }
 
 } // namespace swift::simplugin::p3d
