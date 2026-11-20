@@ -22,10 +22,14 @@ namespace swift::simplugin::fsxp3d
 {
     void CSimPluginFsxP3d::resolveSymbols()
     {
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
         QVERIFY2(loadAndResolveP3DSimConnect(P3DSimConnectv42), "Could not load and resolve SimConnect library!");
+#elif defined(SWIFT_BUILD_MSFS_PLUGIN)
+        QVERIFY2(loadAndResolveMSFSimConnect(), "Could not load and resolve SimConnect library!");
+#elif defined(SWIFT_BUILD_MSFS2024_PLUGIN)
+        QVERIFY2(loadAndResolveMSFS2024SimConnect(), "Could not load and resolve SimConnect library!");
 #else
-        QVERIFY2(loadAndResolveFsxSimConnect(false), "Could not load and resolve SimConnect library!");
+#    error "Test can only be build with either P3D, MSFS or MSFS2024
 #endif
         HANDLE hSimConnect;
         SimConnect_Open(&hSimConnect, "Test", nullptr, 0, nullptr, 0);

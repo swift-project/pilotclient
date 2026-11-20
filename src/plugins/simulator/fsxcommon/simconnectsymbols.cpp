@@ -78,7 +78,7 @@ using PfnSimConnect_CreateClientData = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_C
 using PfnSimConnect_AddToClientDataDefinition = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_CLIENT_DATA_DEFINITION_ID,
                                                                      DWORD, DWORD, float, DWORD);
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 using PfnSimConnect_RequestGroundInfo = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID, double, double, double,
                                                              double, double, double, DWORD, DWORD,
                                                              SIMCONNECT_GROUND_INFO_LATLON_FORMAT,
@@ -131,7 +131,7 @@ struct SimConnectSymbols
     PfnSimConnect_MapClientDataNameToID SimConnect_MapClientDataNameToID = nullptr;
     PfnSimConnect_CreateClientData SimConnect_CreateClientData = nullptr;
     PfnSimConnect_AddToClientDataDefinition SimConnect_AddToClientDataDefinition = nullptr;
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
     PfnSimConnect_RequestGroundInfo SimConnect_RequestGroundInfo = nullptr;
     PfnSimConnect_ChangeView SimConnect_ChangeView = nullptr;
     PfnSimConnect_AIReleaseControlEx SimConnect_AIReleaseControlEx = nullptr;
@@ -223,7 +223,7 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
     return resolveSuccess;
 }
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 bool resolveP3DSimConnectSymbols(QLibrary &simConnectDll)
 {
     bool resolveSuccess = true;
@@ -349,7 +349,9 @@ bool loadAndResolveP3DSimConnect(P3DSimConnectVersion version)
         return false;
     }
 }
+#endif
 
+#ifdef SWIFT_BUILD_MSFS_PLUGIN
 bool loadAndResolveMSFSimConnect()
 {
     // Check if already loaded
@@ -383,7 +385,9 @@ bool loadAndResolveMSFSimConnect()
         return false;
     }
 }
+#endif
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
 bool loadAndResolveMSFS2024SimConnect()
 {
     // Check if already loaded
@@ -417,79 +421,6 @@ bool loadAndResolveMSFS2024SimConnect()
         return false;
     }
 }
-
-#else
-bool loadAndResolveFsxSimConnect(bool manifestProbing)
-{
-    // Check if already loaded
-    if (gSymbols.SimConnect_Open)
-    {
-        return true;
-    }
-
-    QLibrary simConnectDll(QStringLiteral("SimConnect"));
-    simConnectDll.setLoadHints(QLibrary::PreventUnloadHint);
-    if (manifestProbing)
-    {
-        HMODULE hInst = nullptr;
-        GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCTSTR)loadAndResolveSimConnect, &hInst);
-        wchar_t szModuleName[MAX_PATH];
-        GetModuleFileName(hInst, szModuleName, MAX_PATH);
-
-        // 101 => "SimConnect_RTM.manifest"
-        // 102 => "SimConnect_SP1.manifest"
-        // 103 => "SimConnect_XPack.manifest"
-        // Use only SP1 and XPack, since RTM is missing two important symbols.
-        // Try the latest one first.
-        std::array<WORD, 2> resourceNumbers = { { 103U, 102U } };
-
-        for (const auto resourceNumber : resourceNumbers)
-        {
-            ACTCTX actCtx;
-            memset(&actCtx, 0, sizeof(ACTCTX));
-            actCtx.cbSize = sizeof(actCtx);
-            actCtx.dwFlags = ACTCTX_FLAG_RESOURCE_NAME_VALID;
-            actCtx.lpSource = szModuleName;
-            actCtx.lpResourceName = MAKEINTRESOURCE(resourceNumber);
-
-            HANDLE hActCtx;
-            hActCtx = CreateActCtx(&actCtx);
-            if (hActCtx != INVALID_HANDLE_VALUE)
-            {
-                ULONG_PTR lpCookie = 0;
-                if (ActivateActCtx(hActCtx, &lpCookie))
-                {
-                    simConnectDll.load();
-                    DeactivateActCtx(0, lpCookie);
-                    if (simConnectDll.isLoaded())
-                    {
-                        break;
-                    }
-                }
-            }
-            ReleaseActCtx(hActCtx);
-        }
-    }
-
-    // If at that stage, no SimConnect library was found in the WinSxS folder, try once without activation context to
-    // link to the one we ship ourselves.
-    if (!simConnectDll.isLoaded())
-    {
-        simConnectDll.load();
-    }
-
-    if (simConnectDll.isLoaded())
-    {
-        return resolveCommonSimConnectSymbols(simConnectDll);
-    }
-    else
-    {
-        CLogMessage(CLogCategories::driver()).error(u"Failed to load SimConnect.dll: %1")
-            << simConnectDll.errorString();
-        return false;
-    }
-}
-
 #endif
 
 SIMCONNECTAPI SimConnect_Open(HANDLE *phSimConnect, LPCSTR szName, HWND hWnd, DWORD UserEventWin32, HANDLE hEventHandle,
@@ -664,7 +595,7 @@ SIMCONNECTAPI SimConnect_AddToClientDataDefinition(HANDLE hSimConnect, SIMCONNEC
                                                          DatumID);
 }
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 SIMCONNECTAPI SimConnect_RequestGroundInfo(HANDLE hSimConnect, SIMCONNECT_DATA_REQUEST_ID RequestID, double minLat,
                                            double minLon, double minAlt, double maxLat, double maxLon, double maxAlt,
                                            DWORD dwGridWidth, DWORD dwGridHeight,
