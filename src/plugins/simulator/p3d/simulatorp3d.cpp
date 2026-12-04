@@ -49,7 +49,7 @@ namespace swift::simplugin::p3d
             return false;
         }
         return CSimulatorFsxCommon::connectTo();
-#elseif defined(Q_OS_WIN32) 
+#    elseif defined(Q_OS_WIN32)
         if (!loadAndResolveFsxSimConnect(true))
         {
             return false;
@@ -334,7 +334,7 @@ namespace swift::simplugin::p3d
             return;
         }
         CSimulatorFsxCommonListener::startImpl();
-#elsif defined(Q_OS_WIN32)
+#    elsif defined(Q_OS_WIN32)
         if (!loadAndResolveFsxSimConnect(true))
         {
             return;

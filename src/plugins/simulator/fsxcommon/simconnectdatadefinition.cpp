@@ -90,8 +90,8 @@ namespace swift::simplugin::fsxcommon
         if (simInfo.isMSFS2024())
         {
             hr += initMSFS2024Transponder(hSimConnect);
-        	hr += initOwnAircraftList(hSimConnect);
-     	}
+            hr += initOwnAircraftList(hSimConnect);
+        }
         return hr;
     }
 
@@ -202,7 +202,7 @@ namespace swift::simplugin::fsxcommon
 
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
-		// MSFS2024 specific from here
+        // MSFS2024 specific from here
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "LIVERY NAME",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
         if (isFailure(hr))
@@ -260,7 +260,7 @@ namespace swift::simplugin::fsxcommon
         // Lights (other definition)
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
-       hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "LIVERY NAME",
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "LIVERY NAME",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
 
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
@@ -281,7 +281,7 @@ namespace swift::simplugin::fsxcommon
                                              "LIGHT RECOGNITION", "Bool");
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
                                              "LIGHT CABIN", "Bool");
-       hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
                                              "LIGHT WING", "Bool");
 
         if (isFailure(hr))
@@ -327,7 +327,7 @@ namespace swift::simplugin::fsxcommon
                                              "ATC FLIGHT NUMBER", nullptr, SIMCONNECT_DATATYPE_STRING8);
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftModelData, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
-       hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftModelData,
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftModelData,
                                              "LIVERY NAME", nullptr, SIMCONNECT_DATATYPE_STRING256);
         if (isFailure(hr))
         {
@@ -473,7 +473,6 @@ namespace swift::simplugin::fsxcommon
         return hr;
     }
 
-
     HRESULT CSimConnectDefinitions::initOwnAircraftList(const HANDLE hSimConnect)
     {
 
@@ -497,7 +496,6 @@ namespace swift::simplugin::fsxcommon
 #endif
         return hr;
     }
-
 
     DataDefinitionRemoteAircraftPartsWithoutLights::DataDefinitionRemoteAircraftPartsWithoutLights()
     {

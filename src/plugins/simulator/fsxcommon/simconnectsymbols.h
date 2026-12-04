@@ -42,8 +42,8 @@ FSXCOMMON_EXPORT bool loadAndResolveMSFSimConnect();
 
 FSXCOMMON_EXPORT bool loadAndResolveMSFS2024SimConnect();
 
-#ifdef Q_OS_WIN64
-#else
+#    ifdef Q_OS_WIN64
+#    else
 //! Load and resolve FSX SimConnect.
 //! \param manifestProbing  Set to true if you want to try loading from the assembly cache with manifests.
 //!                         Otherwise the library in the bin folder will be loaded.

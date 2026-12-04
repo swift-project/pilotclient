@@ -237,7 +237,7 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AddToClientDataDefinition,
                                                  "SimConnect_AddToClientDataDefinition");
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN
-     resolveSuccess =
+    resolveSuccess =
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_EnumerateSimObjectsAndLiveries,
                                                  "SimConnect_EnumerateSimObjectsAndLiveries");
 #endif
