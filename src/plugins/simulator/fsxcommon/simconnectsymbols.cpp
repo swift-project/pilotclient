@@ -103,6 +103,9 @@ using PfnSimConnect_SetObserverLookAt = HRESULT(__stdcall *)(HANDLE, const char 
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN
 using PfnSimConnect_SimConnect_EnumerateSimObjectsAndLiveries = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID,
                                                                                      SIMCONNECT_SIMOBJECT_TYPE);
+using PfnSimConnect_AICreateNonATCAircraft_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *,
+                                                                      SIMCONNECT_DATA_INITPOSITION,
+                                                                      SIMCONNECT_DATA_REQUEST_ID);
 using PfnSimConnect_AICreateSimulatedObject_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *,
                                                                        SIMCONNECT_DATA_INITPOSITION,
                                                                        SIMCONNECT_DATA_REQUEST_ID);

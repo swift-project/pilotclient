@@ -34,6 +34,7 @@ function(add_fsxcommon_variant TARGET_NAME SIMCONNECT_INTERFACE)
 
     set_target_properties(${TARGET_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/out/bin)
     set_target_properties(${TARGET_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/out/bin)
+    set_target_properties(${TARGET_NAME} PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS TRUE)
 
     target_link_libraries(${TARGET_NAME}
             PUBLIC
@@ -48,7 +49,7 @@ function(add_fsxcommon_variant TARGET_NAME SIMCONNECT_INTERFACE)
     )
 
     force_asserts(${TARGET_NAME})
-    target_compile_definitions(${TARGET_NAME} PRIVATE BUILD_FSXCOMMON_LIB)
+    target_compile_definitions(${TARGET_NAME} PRIVATE BUILD_FSXCOMMON_LIB ${ARGN})
 
     install(TARGETS ${TARGET_NAME}
             LIBRARY DESTINATION bin
@@ -57,13 +58,13 @@ function(add_fsxcommon_variant TARGET_NAME SIMCONNECT_INTERFACE)
 endfunction()
 
 if(SWIFT_BUILD_P3D_PLUGIN)
-    add_fsxcommon_variant(fsxcommon_p3d externals_simconnect_p3d)
+    add_fsxcommon_variant(fsxcommon_p3d externals_simconnect_p3d SWIFT_BUILD_P3D_PLUGIN)
 endif()
 
 if(SWIFT_BUILD_MSFS_PLUGIN)
-    add_fsxcommon_variant(fsxcommon_msfs externals_simconnect_msfs)
+    add_fsxcommon_variant(fsxcommon_msfs externals_simconnect_msfs SWIFT_BUILD_MSFS_PLUGIN)
 endif()
 
 if(SWIFT_BUILD_MSFS2024_PLUGIN)
-    add_fsxcommon_variant(fsxcommon_msfs2024 externals_simconnect_msfs2024)
+    add_fsxcommon_variant(fsxcommon_msfs2024 externals_simconnect_msfs2024 SWIFT_BUILD_MSFS2024_PLUGIN)
 endif()
