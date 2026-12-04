@@ -78,7 +78,7 @@ using PfnSimConnect_CreateClientData = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_C
 using PfnSimConnect_AddToClientDataDefinition = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_CLIENT_DATA_DEFINITION_ID,
                                                                      DWORD, DWORD, float, DWORD);
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 using PfnSimConnect_RequestGroundInfo = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID, double, double, double,
                                                              double, double, double, DWORD, DWORD,
                                                              SIMCONNECT_GROUND_INFO_LATLON_FORMAT,
@@ -99,6 +99,17 @@ using PfnSimConnect_CreateCameraDefinition = HRESULT(__stdcall *)(HANDLE, const 
 using PfnSimConnect_ObserverAttachToEntityOn = HRESULT(__stdcall *)(HANDLE, const char *, DWORD, SIMCONNECT_DATA_XYZ);
 using PfnSimConnect_CreateObserver = HRESULT(__stdcall *)(HANDLE, const char *, SIMCONNECT_DATA_OBSERVER);
 using PfnSimConnect_SetObserverLookAt = HRESULT(__stdcall *)(HANDLE, const char *, SIMCONNECT_DATA_LATLONALT);
+#endif
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+using PfnSimConnect_SimConnect_EnumerateSimObjectsAndLiveries = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID,
+                                                                                     SIMCONNECT_SIMOBJECT_TYPE);
+using PfnSimConnect_AICreateNonATCAircraft_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *,
+                                                                      SIMCONNECT_DATA_INITPOSITION,
+                                                                      SIMCONNECT_DATA_REQUEST_ID);
+using PfnSimConnect_AICreateSimulatedObject_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *,
+                                                                       SIMCONNECT_DATA_INITPOSITION,
+                                                                       SIMCONNECT_DATA_REQUEST_ID);
+
 #endif
 
 //! The SimConnect Symbols
@@ -131,7 +142,7 @@ struct SimConnectSymbols
     PfnSimConnect_MapClientDataNameToID SimConnect_MapClientDataNameToID = nullptr;
     PfnSimConnect_CreateClientData SimConnect_CreateClientData = nullptr;
     PfnSimConnect_AddToClientDataDefinition SimConnect_AddToClientDataDefinition = nullptr;
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
     PfnSimConnect_RequestGroundInfo SimConnect_RequestGroundInfo = nullptr;
     PfnSimConnect_ChangeView SimConnect_ChangeView = nullptr;
     PfnSimConnect_AIReleaseControlEx SimConnect_AIReleaseControlEx = nullptr;
@@ -143,6 +154,11 @@ struct SimConnectSymbols
     PfnSimConnect_SetObserverLookAt SimConnect_SetObserverLookAt = nullptr;
     PfnSimConnect_OpenView SimConnect_OpenView = nullptr;
     PfnSimConnect_CloseView SimConnect_CloseView = nullptr;
+#endif
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    PfnSimConnect_SimConnect_EnumerateSimObjectsAndLiveries SimConnect_EnumerateSimObjectsAndLiveries = nullptr;
+    PfnSimConnect_AICreateNonATCAircraft_EX1 SimConnect_AICreateNonATCAircraft_EX1 = nullptr;
+    PfnSimConnect_AICreateSimulatedObject_EX1 SimConnect_AICreateSimulatedObject_EX1 = nullptr;
 #endif
 };
 
@@ -220,10 +236,15 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
     resolveSuccess =
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AddToClientDataDefinition,
                                                  "SimConnect_AddToClientDataDefinition");
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    resolveSuccess =
+        resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_EnumerateSimObjectsAndLiveries,
+                                                 "SimConnect_EnumerateSimObjectsAndLiveries");
+#endif
     return resolveSuccess;
 }
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 bool resolveP3DSimConnectSymbols(QLibrary &simConnectDll)
 {
     bool resolveSuccess = true;
@@ -349,6 +370,7 @@ bool loadAndResolveP3DSimConnect(P3DSimConnectVersion version)
         return false;
     }
 }
+#endif
 
 bool loadAndResolveMSFSimConnect()
 {
@@ -418,6 +440,7 @@ bool loadAndResolveMSFS2024SimConnect()
     }
 }
 
+#ifdef Q_OS_WIN64
 #else
 bool loadAndResolveFsxSimConnect(bool manifestProbing)
 {
@@ -507,6 +530,13 @@ SIMCONNECTAPI SimConnect_AddToDataDefinition(HANDLE hSimConnect, SIMCONNECT_DATA
     return gSymbols.SimConnect_AddToDataDefinition(hSimConnect, DefineID, DatumName, UnitsName, DatumType, fEpsilon,
                                                    DatumID);
 }
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+SIMCONNECTAPI SimConnect_EnumerateSimObjectsAndLiveries(HANDLE hSimConnect, SIMCONNECT_DATA_REQUEST_ID RequestID,
+                                                        SIMCONNECT_SIMOBJECT_TYPE Type)
+{
+    return gSymbols.SimConnect_EnumerateSimObjectsAndLiveries(hSimConnect, RequestID, Type);
+}
+#endif
 
 SIMCONNECTAPI SimConnect_Text(HANDLE hSimConnect, SIMCONNECT_TEXT_TYPE type, float fTimeSeconds,
                               SIMCONNECT_CLIENT_EVENT_ID EventID, DWORD cbUnitSize, void *pDataSet)
@@ -664,7 +694,7 @@ SIMCONNECTAPI SimConnect_AddToClientDataDefinition(HANDLE hSimConnect, SIMCONNEC
                                                          DatumID);
 }
 
-#ifdef Q_OS_WIN64
+#ifdef SWIFT_BUILD_P3D_PLUGIN
 SIMCONNECTAPI SimConnect_RequestGroundInfo(HANDLE hSimConnect, SIMCONNECT_DATA_REQUEST_ID RequestID, double minLat,
                                            double minLon, double minAlt, double maxLat, double maxLon, double maxAlt,
                                            DWORD dwGridWidth, DWORD dwGridHeight,
