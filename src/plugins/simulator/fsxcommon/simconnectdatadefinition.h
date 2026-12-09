@@ -13,7 +13,6 @@
 
 #include "misc/aviation/aircraftlights.h"
 #include "misc/simulation/simulatorinfo.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 #include "plugins/simulator/fsxcommon/simconnectwindows.h"
 
 namespace swift::misc::aviation
@@ -140,7 +139,7 @@ namespace swift::simplugin::fsxcommon
     };
 
     //! Data struct of remote aircraft parts
-    struct FSXCOMMON_EXPORT DataDefinitionRemoteAircraftPartsWithoutLights
+    struct DataDefinitionRemoteAircraftPartsWithoutLights
     {
         double flapsLeadingEdgeLeftPercent; //!< Leading edge  left in percent  0..1
         double flapsLeadingEdgeRightPercent; //!< Leading edge  right in percent 0..1
@@ -186,7 +185,7 @@ namespace swift::simplugin::fsxcommon
     };
 
     //! Data for aircraft lighs
-    struct FSXCOMMON_EXPORT DataDefinitionRemoteAircraftLights
+    struct DataDefinitionRemoteAircraftLights
     {
         double lightStrobe; //!< Is strobe light on?
         double lightLanding; //!< Is landing light on?
@@ -272,7 +271,7 @@ namespace swift::simplugin::fsxcommon
 
     // TODO TZ: are there any changes in MSFS2024
     //! Handles SimConnect data definitions
-    class FSXCOMMON_EXPORT CSimConnectDefinitions
+    class CSimConnectDefinitions
     {
     public:
         //! SimConnect definiton IDs

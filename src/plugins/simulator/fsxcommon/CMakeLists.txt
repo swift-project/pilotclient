@@ -21,15 +21,11 @@ set(FSXCOMMON_SOURCES
         simulatorfsxconfigwindow.h
         simulatorfsxconfigwindow.ui
         simulatorfsxsimconnectproc.cpp
-        fsxcommonexport.h
 )
 # Creates a dedicated 'fsxcommon' target library for a specific SimConnect SDK interface target,
 # ensuring that each plugin (P3D/MSFS/MSFS2024) is compiled against the appropriate SimConnect.h.
 function(add_fsxcommon_variant TARGET_NAME SIMCONNECT_INTERFACE SIMULATOR_COMPILE_DEFINITION)
-    add_library(${TARGET_NAME} SHARED ${FSXCOMMON_SOURCES})
-
-    set_target_properties(${TARGET_NAME} PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/out/bin)
-    set_target_properties(${TARGET_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/out/bin)
+    add_library(${TARGET_NAME} STATIC ${FSXCOMMON_SOURCES})
 
     target_link_libraries(${TARGET_NAME}
             PUBLIC
@@ -44,7 +40,6 @@ function(add_fsxcommon_variant TARGET_NAME SIMCONNECT_INTERFACE SIMULATOR_COMPIL
     )
 
     force_asserts(${TARGET_NAME})
-    target_compile_definitions(${TARGET_NAME} PRIVATE BUILD_FSXCOMMON_LIB)
     target_compile_definitions(${TARGET_NAME} PUBLIC ${SIMULATOR_COMPILE_DEFINITION})
 
     install(TARGETS ${TARGET_NAME}

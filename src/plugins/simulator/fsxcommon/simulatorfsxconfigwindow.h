@@ -10,7 +10,6 @@
 
 #include "gui/pluginconfigwindow.h"
 #include "misc/simulation/simulatorinfo.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 
 namespace Ui
 {
@@ -21,7 +20,7 @@ namespace swift::simplugin::fsxcommon
     /*!
      * A window that lets user set up the FSX plugin.
      */
-    class FSXCOMMON_EXPORT CSimulatorFsxConfigWindow : public swift::gui::CPluginConfigWindow
+    class CSimulatorFsxConfigWindow : public swift::gui::CPluginConfigWindow
     {
         Q_OBJECT
 

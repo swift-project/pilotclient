@@ -106,9 +106,6 @@ This installs the binaries to run all swift applications.</detailedDescription>
                 <distributionFile>
                     <origin>../../dist/bin/fscommon.dll</origin>
                 </distributionFile>
-                <distributionFile>
-                    <origin>../../dist/bin/fsxcommon.dll</origin>
-                </distributionFile>
             </distributionFileList>
         </folder>
         <folder>

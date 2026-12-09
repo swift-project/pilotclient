@@ -12,7 +12,6 @@
 #include "misc/settingscache.h"
 #include "misc/simulation/settings/simulatorsettings.h"
 #include "misc/simulation/simulatorinfo.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 
 namespace Ui
 {
@@ -23,7 +22,7 @@ namespace swift::simplugin::fsxcommon
     /*!
      * A component that gathers all SimConnect related settings.
      */
-    class FSXCOMMON_EXPORT CSimConnectSettingsComponent : public swift::gui::COverlayMessagesFrame
+    class CSimConnectSettingsComponent : public swift::gui::COverlayMessagesFrame
     {
         Q_OBJECT
 
