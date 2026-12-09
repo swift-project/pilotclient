@@ -11,7 +11,6 @@
 
 #include "misc/simulation/simulatorinfo.h"
 #include "misc/simulation/simulatorplugininfo.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 
 namespace Ui
 {
@@ -26,7 +25,7 @@ namespace swift::simplugin::fsxcommon
     class CSimulatorFsxCommon;
 
     //! FSX/P3D settings
-    class FSXCOMMON_EXPORT CFsxSettingsComponent : public QFrame
+    class CFsxSettingsComponent : public QFrame
     {
         Q_OBJECT
 

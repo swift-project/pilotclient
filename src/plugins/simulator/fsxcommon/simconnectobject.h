@@ -12,13 +12,12 @@
 
 #include "misc/simulation/interpolation/interpolatormulti.h"
 #include "misc/simulation/simulatedaircraft.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 #include "plugins/simulator/fsxcommon/simconnectdatadefinition.h"
 
 namespace swift::simplugin::fsxcommon
 {
     //! Class representing a SimConnect object
-    class FSXCOMMON_EXPORT CSimConnectObject
+    class CSimConnectObject
     {
     public:
         //! Type

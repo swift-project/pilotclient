@@ -26,7 +26,6 @@
 #include "misc/simulation/simulatorplugininfo.h"
 #include "misc/statusmessage.h"
 #include "plugins/simulator/fscommon/simulatorfscommon.h"
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
 #include "plugins/simulator/fsxcommon/simconnectdatadefinition.h"
 #include "plugins/simulator/fsxcommon/simconnectobject.h"
 #include "plugins/simulator/fsxcommon/simconnectwindows.h"
@@ -116,7 +115,7 @@ namespace swift::simplugin::fsxcommon
     };
 
     //! FSX Simulator Implementation
-    class FSXCOMMON_EXPORT CSimulatorFsxCommon : public fscommon::CSimulatorFsCommon
+    class CSimulatorFsxCommon : public fscommon::CSimulatorFsCommon
     {
         Q_OBJECT
         Q_INTERFACES(swift::core::ISimulator)
@@ -710,7 +709,7 @@ namespace swift::simplugin::fsxcommon
     };
 
     //! Listener for FSX
-    class FSXCOMMON_EXPORT CSimulatorFsxCommonListener : public swift::core::ISimulatorListener
+    class CSimulatorFsxCommonListener : public swift::core::ISimulatorListener
     {
         Q_OBJECT
 

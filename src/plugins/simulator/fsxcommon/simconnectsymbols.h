@@ -8,8 +8,6 @@
 
 #include <QtGlobal>
 
-#include "plugins/simulator/fsxcommon/fsxcommonexport.h"
-
 #ifdef SWIFT_BUILD_P3D_PLUGIN
 
 //! P3D versions
@@ -24,12 +22,12 @@ enum P3DSimConnectVersion
 };
 
 //! String to the enum
-FSXCOMMON_EXPORT P3DSimConnectVersion stringToP3DVersion(const QString &p3d);
+P3DSimConnectVersion stringToP3DVersion(const QString &p3d);
 
 //! Load and resolve versioned P3D SimConnect.
 //! If a another version was already loaded previously, it won't unload it.
 //! You have to call /sa unloadSimConnect() before.
-FSXCOMMON_EXPORT bool loadAndResolveP3DSimConnect(P3DSimConnectVersion version);
+bool loadAndResolveP3DSimConnect(P3DSimConnectVersion version);
 
 //! Same but string version
 inline bool loadAndResolveP3DSimConnectByString(const QString &version)
@@ -39,11 +37,11 @@ inline bool loadAndResolveP3DSimConnectByString(const QString &version)
 #endif
 
 #ifdef SWIFT_BUILD_MSFS_PLUGIN
-FSXCOMMON_EXPORT bool loadAndResolveMSFSimConnect();
+bool loadAndResolveMSFSimConnect();
 #endif
 
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN
-FSXCOMMON_EXPORT bool loadAndResolveMSFS2024SimConnect();
+bool loadAndResolveMSFS2024SimConnect();
 #endif
 
 #endif // SWIFT_SIMPLUGIN_FSXCOMMON_SIMCONNECTSYMBOLS_H
