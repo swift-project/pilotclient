@@ -21,10 +21,6 @@ set(FSXCOMMON_SOURCES
         simulatorfsxconfigwindow.h
         simulatorfsxconfigwindow.ui
         simulatorfsxsimconnectproc.cpp
-        simconnect.rc
-        #SimConnect_RTM.manifest
-        #SimConnect_SP1.manifest
-        #SimConnect_XPack.manifest
         fsxcommonexport.h
 )
 # Creates a dedicated 'fsxcommon' target library for a specific SimConnect SDK interface target,
