@@ -146,6 +146,8 @@ struct SimConnectSymbols
 #endif
 };
 
+// This static variable is contained separately within each simulator plugin
+// => holds the symbol for the corresponding simulator-specific SimConnect.dll
 static SimConnectSymbols gSymbols;
 
 template <typename FuncPtr>
