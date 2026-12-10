@@ -12,6 +12,7 @@
 #include "misc/logmessage.h"
 #include "misc/simulation/fscommon/bcdconversions.h"
 #include "misc/simulation/fsx/simconnectutilities.h"
+#include "misc/simulation/settings/simulatorsettings.h"
 #include "misc/simulation/simulatorplugininfo.h"
 
 using namespace swift::core;
@@ -26,6 +27,8 @@ using namespace swift::misc::simulation;
 using namespace swift::misc::simulation::fscommon;
 using namespace swift::misc::simulation::fsx;
 
+using namespace swift::misc::simulation::settings;
+
 namespace swift::simplugin::fsxcommon
 {
     void CALLBACK CSimulatorFsxCommon::SimConnectProc(SIMCONNECT_RECV *pData, DWORD cbData, void *pContext)
@@ -37,8 +40,12 @@ namespace swift::simplugin::fsxcommon
         const qint64 procTimeStart = QDateTime::currentMSecsSinceEpoch();
         CSimulatorFsxCommon *simulatorFsxP3D = static_cast<CSimulatorFsxCommon *>(pContext);
         const SIMCONNECT_RECV_ID recvId = static_cast<SIMCONNECT_RECV_ID>(pData->dwID);
+        static const DataDefinitionOwnAircraftModel *dataDefinitionModel;
         simulatorFsxP3D->m_dispatchReceiveIdLast = recvId;
         simulatorFsxP3D->m_dispatchProcCount++;
+        const CSpecializedSimulatorSettings settings = simulatorFsxP3D->getSimulatorSettings();
+        CSimulatorSettings m_generic = settings.getGenericSettings();
+
         switch (recvId)
         {
         case SIMCONNECT_RECV_ID_OPEN:
@@ -260,7 +267,7 @@ namespace swift::simplugin::fsxcommon
             {
             case CSimConnectDefinitions::RequestOwnAircraft:
             {
-                static_assert(sizeof(DataDefinitionOwnAircraft) == 49 * sizeof(double),
+                static_assert(sizeof(DataDefinitionOwnAircraft) == 52 * sizeof(double),
                               "DataDefinitionOwnAircraft has an incorrect size.");
                 const DataDefinitionOwnAircraft *ownAircaft =
                     reinterpret_cast<const DataDefinitionOwnAircraft *>(&pObjData->dwData);
@@ -310,7 +317,7 @@ namespace swift::simplugin::fsxcommon
                     } // position
                     else if (subRequest == CSimConnectDefinitions::SimObjectModel)
                     {
-                        static_assert(sizeof(DataDefinitionRemoteAircraftModel) == sizeof(double) + 168 + 256,
+                        static_assert(sizeof(DataDefinitionRemoteAircraftModel) == sizeof(double) + 168 + 256 + 256,
                                       "DataDefinitionRemoteAircraftModel has an incorrect size.");
                         const DataDefinitionRemoteAircraftModel *remoteAircraftModel =
                             reinterpret_cast<const DataDefinitionRemoteAircraftModel *>(&pObjData->dwData);
@@ -322,7 +329,7 @@ namespace swift::simplugin::fsxcommon
                     } // model
                     else if (subRequest == CSimConnectDefinitions::SimObjectLights)
                     {
-                        static_assert(sizeof(DataDefinitionRemoteAircraftLights) == 8 * sizeof(double),
+                        static_assert(sizeof(DataDefinitionRemoteAircraftLights) == 9 * sizeof(double),
                                       "DataDefinitionRemoteAircraftLights has an incorrect size.");
                         const DataDefinitionRemoteAircraftLights *remoteAircraftLights =
                             reinterpret_cast<const DataDefinitionRemoteAircraftLights *>(&pObjData->dwData);
@@ -350,48 +357,31 @@ namespace swift::simplugin::fsxcommon
                         }
                     }
                 }
-                else if (CSimulatorFsxCommon::isRequestForSimObjTerrainProbe(requestId))
-                {
-                    const CSimConnectObject probeObj = simulatorFsxP3D->getSimObjectForObjectId(objectId);
-                    if (!probeObj.hasValidRequestAndObjectId())
-                    {
-                        break;
-                    }
-                    Q_ASSERT_X(probeObj.isTerrainProbe(), Q_FUNC_INFO, "No probe");
-                    const CSimConnectDefinitions::SimObjectRequest subRequest =
-                        CSimulatorFsxCommon::requestToSimObjectRequest(requestId);
-
-                    if (subRequest == CSimConnectDefinitions::SimObjectPositionData)
-                    {
-                        static_assert(sizeof(DataDefinitionPosData) == 5 * sizeof(double),
-                                      "DataDefinitionRemoteAircraftSimData has an incorrect size.");
-                        const DataDefinitionPosData *probeSimData =
-                            reinterpret_cast<const DataDefinitionPosData *>(&pObjData->dwData);
-                        // extra check, but ids should be the same
-                        if (objectId == probeObj.getObjectId())
-                        {
-                            const CCallsign cs = simulatorFsxP3D->m_pendingProbeRequests.value(requestId);
-                            if (cs.isEmpty())
-                            {
-                                break;
-                            }
-                            simulatorFsxP3D->updateProbeFromSimulator(cs, *probeSimData);
-                        }
-                    }
-                    else
-                    {
-                        if (CBuildConfig::isLocalDeveloperDebugBuild())
-                        {
-                            CLogMessage(simulatorFsxP3D).error(u"Unknown subrequest (probe): '%1' %2")
-                                << CSimConnectDefinitions::simObjectRequestToString(subRequest) << probeObj.toQString();
-                        }
-                    }
-                } // probe
             }
             break; // default (SIMCONNECT_RECV_ID_SIMOBJECT_DATA)
             }
             break; // SIMCONNECT_RECV_ID_SIMOBJECT_DATA
         }
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        case SIMCONNECT_RECV_ID_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST: // 38
+        {
+            if (m_generic.getPropertyModelSet())
+            {
+                SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg =
+                    (SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *)pData;
+                switch (msg->dwRequestID)
+                {
+                case CSimConnectDefinitions::REQUEST_AIRPLANE:
+                case CSimConnectDefinitions::REQUEST_HELICOPTER:
+                case CSimConnectDefinitions::REQUEST_HOT_AIR: 
+                    simulatorFsxP3D->CacheSimObjectAndLiveries(msg); 
+                    break;
+                }
+            }
+
+            break;
+        }
+#endif
         case SIMCONNECT_RECV_ID_CLIENT_DATA:
         {
             if (!simulatorFsxP3D->m_useSbOffsets)

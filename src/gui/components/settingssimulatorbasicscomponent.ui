@@ -60,6 +60,66 @@
      </property>
     </widget>
    </item>
+      <item row="12" column="1" colspan="1" >
+        <widget class="QGroupBox" name="gb_ModelSet">
+          <property name="minimumSize">
+            <size>
+              <width>0</width>
+              <height>100</height>
+            </size>
+          </property>
+          <property name="title">
+            <string>Model set handling</string>
+          </property>
+          <layout class="QGridLayout" name="gl_Mode">
+            <property name="leftMargin">
+              <number>3</number>
+            </property>
+            <property name="topMargin">
+              <number>3</number>
+            </property>
+            <property name="rightMargin">
+              <number>3</number>
+            </property>
+            <property name="bottomMargin">
+              <number>3</number>
+            </property>
+            <item row="0" column="0">
+              <widget class="QCheckBox" name="cb_LoadNewModelset">
+                <property name="checkable">
+                  <bool>true</bool>
+                </property>
+                <property name="text">
+                  <string>Create new modelset when swiftgui starts?</string>
+                </property>
+                <property name="toolTip">
+                  <string>Every time swiftgui is restarted, the models currently in the simulator are read in and a new model set is created</string>
+                </property>
+              </widget>
+            </item>
+            <item row="1" column="0">
+              <widget class="QCheckBox" name="cb_WithDbEntry">
+                <property name="text">
+                  <string>Load models only with database entries</string>
+                </property>
+                <property name="toolTip">
+                  <string>Only models with swift database entry are used</string>
+                </property>
+              </widget>
+            </item>
+            <item row="2" column="0">
+              <widget class="QCheckBox" name="cb_DistributorFiltered">
+                <property name="text">
+                  <string>Distributors filtered?</string>
+                </property>
+                <property name="toolTip">
+                  <string>Only the distributors from the configuration file are used</string>
+                </property>
+              </widget>
+            </item>
+          </layout>
+        </widget>
+      </item>
    <item row="0" column="1" colspan="2" alignment="Qt::AlignLeft">
     <widget class="swift::gui::components::CSimulatorSelector" name="comp_SimulatorSelector">
      <property name="minimumSize">
@@ -98,6 +158,9 @@
      <property name="text">
       <string>reset</string>
      </property>
+          <property name="toolTip">
+            <string>Sets the input mask to the default values and deletes the saved values.</string>
+          </property>
     </widget>
    </item>
    <item row="1" column="0">
@@ -112,6 +175,9 @@
      <property name="text">
       <string>Model directories:</string>
      </property>
+          <property name="toolTip">
+            <string>remove redundant directories, fix file paths ...</string>
+          </property>
     </widget>
    </item>
    <item row="1" column="2">
@@ -173,6 +239,12 @@
      <property name="wordWrap">
       <bool>true</bool>
      </property>
+          <property name="minimumSize">
+            <size>
+              <width>150</width>
+              <height>100</height>
+            </size>
+          </property>
     </widget>
    </item>
   </layout>

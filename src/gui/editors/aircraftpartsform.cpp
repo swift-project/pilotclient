@@ -166,6 +166,7 @@ namespace swift::gui::editors
         ui->cb_AircraftPartsEngine4->setChecked(engines.isEngineOn(4));
         ui->cb_AircraftPartsEngine5->setChecked(engines.isEngineOn(5));
         ui->cb_AircraftPartsEngine6->setChecked(engines.isEngineOn(6));
+
         ui->sb_AircraftPartsEngine1RpmPercentage->setValue(engines.getEngineRpmPct(1));
         ui->sb_AircraftPartsEngine2RpmPercentage->setValue(engines.getEngineRpmPct(2));
         ui->sb_AircraftPartsEngine3RpmPercentage->setValue(engines.getEngineRpmPct(3));

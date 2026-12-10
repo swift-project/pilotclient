@@ -5,6 +5,10 @@
 
 #ifndef SWIFT_SIMPLUGIN_FSXCOMMON_SIMULATORFSXCOMMON_H
 #define SWIFT_SIMPLUGIN_FSXCOMMON_SIMULATORFSXCOMMON_H
+#include <misc/simulation/aircraftmodellist.h>
+#include <misc/simulation/distributorlistpreferences.h>
+
+#include <memory>
 
 #include <QFutureWatcher>
 #include <QHash>
@@ -14,13 +18,17 @@
 
 #include "config/buildconfig.h"
 #include "core/simulator.h"
+#include "gui/components/dbmappingcomponentaware.h"
 #include "misc/aviation/airportlist.h"
 #include "misc/aviation/altitude.h"
+#include "misc/datacache.h"
 #include "misc/network/client.h"
 #include "misc/pixmap.h"
 #include "misc/pq/frequency.h"
 #include "misc/simulation/aircraftmodel.h"
+#include "misc/simulation/data/modelcaches.h" // TODO ???
 #include "misc/simulation/interpolation/interpolatorlinear.h"
+#include "misc/simulation/settings/modelmatchersettings.h"
 #include "misc/simulation/settings/simulatorsettings.h"
 #include "misc/simulation/simulatedaircraft.h"
 #include "misc/simulation/simulatorplugininfo.h"
@@ -77,6 +85,7 @@ namespace swift::simplugin::fsxcommon
         EventToggleWingLights,
         // ------------- flaps -------------
         EventFlapsSet,
+        EventGearSet,
         // ---------- end marker -----------
         EventFSXEndMarker
     };
@@ -112,6 +121,23 @@ namespace swift::simplugin::fsxcommon
             static const TraceFsxSendId i(0, CSimConnectObject(), "");
             return i;
         }
+    };
+
+    //! Buffer for models read from SimConnect
+    struct sSimObjectLivery
+    {
+        QString szSimObjectCombinedTitle;
+        QString szSimObjectTitle;
+        QString szLiveryName;
+    };
+
+    //! Flags for the load status of reading from the SimConnect
+    struct sSimmobjectLoaded
+    {
+        bool bLoadStarted = false;
+        bool bAirplaneLoaded = false;
+        bool bHelicopterLoaded = false;
+        bool bHotAirLoaded = false;
     };
 
     //! FSX Simulator Implementation
@@ -165,6 +191,29 @@ namespace swift::simplugin::fsxcommon
         virtual bool requestElevation(const swift::misc::geo::ICoordinateGeodetic &reference,
                                       const swift::misc::aviation::CCallsign &aircraftCallsign) override;
 
+        //! Snapshot of the current model set cache, obtained in the main thread before
+        //! scheduling buildNewModelSet() on a worker thread (cache itself is not thread-safe
+        //! across arbitrary threads, see CCentralMultiSimulatorModelSetCachesProvider)
+        swift::misc::simulation::CAircraftModelList m_currentModelSetSnapshot;
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        //! saves the SimObjects received from the simulator a structure
+        void CacheSimObjectAndLiveries(const SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg);
+
+        //! Write the sim objects and liveries to file and give back the number of objects written
+        int writeSimObjectsAndLiveriesToFile(const swift::misc::simulation::CAircraftModelList Modelset);
+
+        //! Builds the new model set (pure computation, no cache access)
+        //! \remark runs in worker thread, must NOT touch modelCachesInstance()
+        swift::misc::simulation::CAircraftModelList buildNewModelSet();
+
+        //! Applies the computed model set to the model caches
+        //! \remark must run in the thread the caches were created in (GUI/main thread)
+        void applyNewModelSetToCache(const swift::misc::simulation::CAircraftModelList &newSet);
+
+        //! resets the sim object and liveries cache
+        void setSimObjectAndLiveries();
+#endif
         //! Tracing right now?
         bool isTracingSendId() const;
 
@@ -693,6 +742,19 @@ namespace swift::simplugin::fsxcommon
 
         //! Request id to string
         static QString requestIdToString(DWORD requestId);
+
+        //! status of loaded sim objects
+        sSimmobjectLoaded sSimmobjectLoadedState;
+
+        //! cached sim objects and liveries read frim simconnect
+        std::vector<sSimObjectLivery> vSimObjectsAndLiveries;
+
+        //! Simulator info
+        swift::misc::simulation::CSimulatorInfo m_simulatorInfo;
+
+        swift::misc::CSetting<swift::misc::simulation::settings::TModelMatching> m_matchingSettings {
+            this
+        }; //!< settings
 
     public:
         //! @{
