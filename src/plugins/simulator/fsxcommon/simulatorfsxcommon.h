@@ -196,7 +196,11 @@ namespace swift::simplugin::fsxcommon
         //! across arbitrary threads, see CCentralMultiSimulatorModelSetCachesProvider)
         swift::misc::simulation::CAircraftModelList m_currentModelSetSnapshot;
 
+        //! \copydoc swift::core::ISimulator::triggerSimConnectModelLoading
+        virtual bool triggerSimConnectModelLoading();
+
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+
         //! saves the SimObjects received from the simulator a structure
         void CacheSimObjectAndLiveries(const SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg);
 
@@ -205,7 +209,8 @@ namespace swift::simplugin::fsxcommon
 
         //! Builds the new model set (pure computation, no cache access)
         //! \remark runs in worker thread, must NOT touch modelCachesInstance()
-        swift::misc::simulation::CAircraftModelList buildNewModelSet();
+        swift::misc::simulation::CAircraftModelList
+        buildNewModelSet(const std::vector<sSimObjectLivery> &simObjectsAndLiveries);
 
         //! Applies the computed model set to the model caches
         //! \remark must run in the thread the caches were created in (GUI/main thread)

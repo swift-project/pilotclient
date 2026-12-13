@@ -292,6 +292,20 @@ namespace swift::core::context
         return m_modelSetSimulator.get();
     }
 
+    bool CContextSimulator::triggerSimConnectModelLoading()
+    {
+        if (isDebugEnabled())
+        {
+            CLogMessage(this, CLogCategories::contextSlot()).debug() << Q_FUNC_INFO;
+        }
+        if (!m_simulatorPlugin.second || !m_simulatorPlugin.second->isConnected())
+        {
+            CLogMessage(this).warning(u"No simulator connected, cannot trigger SimConnect model loading");
+            return false;
+        }
+        return m_simulatorPlugin.second->triggerSimConnectModelLoading();
+    }
+
     void CContextSimulator::setModelSetLoaderSimulator(const CSimulatorInfo &simulator)
     {
         Q_ASSERT_X(simulator.isSingleSimulator(), Q_FUNC_INFO, "Need single simulator");

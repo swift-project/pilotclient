@@ -161,6 +161,11 @@ namespace swift::core::context
         m_dBusInterface->callDBus(QLatin1String("setModelSetLoaderSimulator"), simulator);
     }
 
+    bool CContextSimulatorProxy::triggerSimConnectModelLoading()
+    {
+        return m_dBusInterface->callDBusRet<bool>(QLatin1String("triggerSimConnectModelLoading"));
+    }
+
     QStringList CContextSimulatorProxy::getModelSetStrings() const
     {
         return m_dBusInterface->callDBusRet<QStringList>(QLatin1String("getModelSetStrings"));

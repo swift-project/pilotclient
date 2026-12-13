@@ -13,6 +13,7 @@
 
 #include "misc/aviation/aircraftlights.h"
 #include "misc/simulation/simulatorinfo.h"
+#include "misc/simulation/settings/simulatorsettings.h"
 #include "plugins/simulator/fsxcommon/simconnectwindows.h"
 
 namespace swift::misc::aviation
@@ -151,7 +152,7 @@ namespace swift::simplugin::fsxcommon
         }
     };
 
-    //! Data struct of remote aircraft parts
+    //! Data struct of remote aircraft parts without lights
     struct DataDefinitionRemoteAircraftPartsWithoutLights
     {
         double flapsLeadingEdgeLeftPercent; //!< Leading edge  left in percent  0..1
@@ -361,8 +362,8 @@ namespace swift::simplugin::fsxcommon
 
         //! Initialize all data definitions
         static HRESULT initDataDefinitionsWhenConnected(const HANDLE hSimConnect,
-                                                        const swift::misc::simulation::CSimulatorInfo &simInfo);
-
+                                                        const swift::misc::simulation::CSimulatorInfo &simInfo,
+                                                        const swift::misc::simulation::settings::CSimulatorSettings &settings);
         //! Initialize data retrieval for model list
         static HRESULT initOwnAircraftList(const HANDLE hSimConnect);
 

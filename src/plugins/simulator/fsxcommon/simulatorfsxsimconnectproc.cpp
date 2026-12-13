@@ -365,18 +365,13 @@ namespace swift::simplugin::fsxcommon
 #ifdef SWIFT_BUILD_MSFS2024_PLUGIN
         case SIMCONNECT_RECV_ID_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST: // 38
         {
-            if (m_generic.getPropertyModelSet())
+            SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg =
+                (SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *)pData;
+            switch (msg->dwRequestID)
             {
-                SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg =
-                    (SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *)pData;
-                switch (msg->dwRequestID)
-                {
-                case CSimConnectDefinitions::REQUEST_AIRPLANE:
-                case CSimConnectDefinitions::REQUEST_HELICOPTER:
-                case CSimConnectDefinitions::REQUEST_HOT_AIR: 
-                    simulatorFsxP3D->CacheSimObjectAndLiveries(msg); 
-                    break;
-                }
+            case CSimConnectDefinitions::REQUEST_AIRPLANE:
+            case CSimConnectDefinitions::REQUEST_HELICOPTER:
+            case CSimConnectDefinitions::REQUEST_HOT_AIR: simulatorFsxP3D->CacheSimObjectAndLiveries(msg); break;
             }
 
             break;

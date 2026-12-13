@@ -311,9 +311,10 @@ namespace swift::gui::components
 
     void CDbOwnModelsComponent::confirmedForcedReload(const CSimulatorInfo &simulator)
     {
-        QMessageBox msgBox(QMessageBox::Question, "Reload models from disk",
-                           QStringLiteral("Completely reload '%1' models from disk?").arg(simulator.toQString(true)),
-                           QMessageBox::Yes | QMessageBox::No, this);
+        QMessageBox msgBox(
+            QMessageBox::Question, "Reload models from disk or simulator",
+            QStringLiteral("Completely reload '%1' models from disk or simulator?").arg(simulator.toQString(true)),
+            QMessageBox::Yes | QMessageBox::No, this);
         msgBox.setDefaultButton(QMessageBox::Cancel);
         const auto reply = static_cast<QMessageBox::StandardButton>(msgBox.exec());
         if (reply != QMessageBox::Yes)
@@ -389,11 +390,32 @@ namespace swift::gui::components
         Q_UNUSED(modelDirectories);
 
         using namespace std::chrono_literals;
-        const CStatusMessage msg = CLogMessage(this).info(u"Trigger loading models for %1 from SimConnect")
+
+        if (!sGui || !sGui->getIContextSimulator())
+        {
+            const CStatusMessage msg = CLogMessage(this).error(u"No simulator context available");
+            this->showOverlayHTMLMessage(msg, 5s);
+            return;
+        }
+
+        ui->tvp_OwnAircraftModels->showLoadIndicator();
+
+        const bool triggered = sGui->getIContextSimulator()->triggerSimConnectModelLoading();
+        if (!triggered)
+        {
+            ui->tvp_OwnAircraftModels->hideLoadIndicator();
+            const CStatusMessage msg =
+                CLogMessage(this).warning(
+                    u"Could not trigger SimConnect model loading for %1, simulator not connected?")
+                << simulator.toQString();
+            this->showOverlayHTMLMessage(msg, 5s);
+
+            return;
+        }
+
+        const CStatusMessage msg = CLogMessage(this).info(u"Triggered loading models for %1 via SimConnect")
                                    << simulator.toQString();
         this->showOverlayHTMLMessage(msg, 2s);
-
-        return;
     }
 
     void CDbOwnModelsComponent::loadInstalledModels(const CSimulatorInfo &simulator,
@@ -597,8 +619,11 @@ namespace swift::gui::components
                                                        IAircraftModelLoader::LoadMode mode,
                                                        const QStringList &modelDirectories)
     {
-        // TODO TZ add SimConnect loading
-        if (simulator.isMSFS2024()) this->loadInstalledModelsSimConnect(simulator, mode, modelDirectories);
+        if (simulator.isMSFS2024())
+        {
+            this->loadInstalledModelsSimConnect(simulator, mode, modelDirectories);
+            return;
+        }
 
         this->loadInstalledModels(simulator, mode, modelDirectories);
     }

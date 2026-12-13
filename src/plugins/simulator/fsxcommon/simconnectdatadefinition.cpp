@@ -17,6 +17,7 @@
 using namespace swift::misc;
 using namespace swift::misc::aviation;
 using namespace swift::misc::simulation;
+using namespace swift::misc::simulation::settings;
 using namespace swift::simplugin::fscommon;
 
 namespace swift::simplugin::fsxcommon
@@ -74,7 +75,8 @@ namespace swift::simplugin::fsxcommon
     CSimConnectDefinitions::CSimConnectDefinitions() {}
 
     HRESULT CSimConnectDefinitions::initDataDefinitionsWhenConnected(const HANDLE hSimConnect,
-                                                                     const CSimulatorInfo &simInfo)
+                                                                     const CSimulatorInfo &simInfo,
+                                                                     const CSimulatorSettings &settings)
     {
         HRESULT hr = s_ok();
         hr += initOwnAircraft(hSimConnect);
@@ -87,7 +89,9 @@ namespace swift::simplugin::fsxcommon
         {
             hr += initMSFSTransponder(hSimConnect);
         }
-        if (simInfo.isMSFS2024())
+
+        // We only retrieve the model list if that is configured in the settings.
+        if (simInfo.isMSFS2024() && settings.getPropertyModelSet())
         {
             hr += initOwnAircraftList(hSimConnect);
         }

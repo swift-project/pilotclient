@@ -175,6 +175,10 @@ namespace swift::core::context
         //! \note for testing purposes and can be used if no simulator is connected
         virtual void setModelSetLoaderSimulator(const swift::misc::simulation::CSimulatorInfo &simulator) = 0;
 
+        //! Trigger (re-)loading of installed models via the existing SimConnect connection
+        //! \remark only supported by drivers which implement ISimulator::triggerSimConnectModelLoading (e.g. MSFS2024)
+        virtual bool triggerSimConnectModelLoading() = 0;
+
         //! Simulators which have an initialized model set
         virtual swift::misc::simulation::CSimulatorInfo simulatorsWithInitializedModelSet() const = 0;
 

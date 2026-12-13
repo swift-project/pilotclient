@@ -407,15 +407,14 @@ namespace swift::simplugin::fsxcommon
         switch (msg->dwRequestID)
         {
         case CSimConnectDefinitions::REQUEST_AIRPLANE:
-            if (msg->dwArraySize < 79) sSimmobjectLoadedState.bAirplaneLoaded = true;
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bAirplaneLoaded = true;
             break;
         case CSimConnectDefinitions::REQUEST_HELICOPTER:
-            if (msg->dwArraySize < 79) sSimmobjectLoadedState.bHelicopterLoaded = true;
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bHelicopterLoaded = true;
             break;
         case CSimConnectDefinitions::REQUEST_HOT_AIR:
-            if (msg->dwArraySize < 79) sSimmobjectLoadedState.bHotAirLoaded = true;
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bHotAirLoaded = true;
             break;
-
         default: break;
         }
 
@@ -444,8 +443,21 @@ namespace swift::simplugin::fsxcommon
         m_currentModelSetSnapshot =
             CCentralMultiSimulatorModelSetCachesProvider::modelCachesInstance().getCachedModels(simulator);
 
+        // IMPORTANT: take a copy here, in the GUI thread, BEFORE scheduling the worker.
+        // vSimObjectsAndLiveries is a member that can be concurrently modified
+        // (push_back) by CacheSimObjectAndLiveries() running in the GUI/dispatch thread
+        // while the worker thread is still iterating over it -> data race / dangling QString.
+        // By copying it here and passing the copy by value into the lambda, the worker
+        // thread only ever touches its own private copy.
+        std::vector<sSimObjectLivery> simObjectsAndLiveriesCopy = vSimObjectsAndLiveries;
+        vSimObjectsAndLiveries.clear(); // optional; prevents uncontrolled growth during repeated loading
+        vSimObjectsAndLiveries.shrink_to_fit();
+
         // computation only, no cache access -> safe to run in worker thread
-        CWorker *worker = CWorker::fromTask(this, "createNewModelList", [=]() { return this->buildNewModelSet(); });
+        CWorker *worker = CWorker::fromTask(this, "createNewModelList",
+                                            [this, simObjectsAndLiveriesCopy = std::move(simObjectsAndLiveriesCopy)]() {
+                                                return this->buildNewModelSet(simObjectsAndLiveriesCopy);
+                                            });
 
         // callback runs in the thread of "this" (GUI/main thread) -> cache access is safe here
         worker->thenWithResult<CAircraftModelList>(this, [=](const CAircraftModelList &newSet) {
@@ -457,7 +469,7 @@ namespace swift::simplugin::fsxcommon
         });
     }
 
-    CAircraftModelList CSimulatorFsxCommon::buildNewModelSet()
+    CAircraftModelList CSimulatorFsxCommon::buildNewModelSet(const std::vector<sSimObjectLivery> &simObjectsAndLiveries)
     {
         const CSpecializedSimulatorSettings settings = this->getSimulatorSettings();
         CSimulatorSettings m_generic = settings.getGenericSettings();
@@ -476,9 +488,10 @@ namespace swift::simplugin::fsxcommon
 
         CAircraftModelList newModels;
 
-        for (int i = 0; i < static_cast<int>(vSimObjectsAndLiveries.size()); ++i)
+        // use the parameter (local copy), NOT the member vSimObjectsAndLiveries
+        for (int i = 0; i < static_cast<int>(simObjectsAndLiveries.size()); ++i)
         {
-            const sSimObjectLivery &modelLivery = vSimObjectsAndLiveries[i];
+            const sSimObjectLivery &modelLivery = simObjectsAndLiveries[i];
 
             CAircraftModel model;
             CAircraftModel modelFromDb =
@@ -603,18 +616,12 @@ namespace swift::simplugin::fsxcommon
         }
         const CSimulatorInfo &simulator = this->getSimulatorInfo();
 
-        // NOTE: no modelCachesInstance() access here, this runs in the worker thread!
-        // we need the current cached models as "base" for the builder; this read access
-        // is done via a thread-safe snapshot obtained before scheduling this worker, see below.
         const CAircraftModelList currentSet = m_currentModelSetSnapshot;
 
         NewSet = builder.buildModelSet(simulator, newModelList, currentSet, options, distributorList);
         NewSet.setSimulatorInfo(simulator);
 
         CLogMessage(this).info(u"%1 SimObjects and Liveries in DbModelList") << NewSet.size();
-
-        // TODO TZ can used only for debugging
-        // int cstoremodels = writeSimObjectsAndLiveriesToFile(NewSet);
 
         return NewSet;
     }
@@ -1538,14 +1545,14 @@ namespace swift::simplugin::fsxcommon
         // we know the object has been created. But it can happen it is directly removed afterwards
         const CSimulatedAircraft verifyAircraft(simObject.getAircraft());
         const QPointer<CSimulatorFsxCommon> myself(this);
-        QTimer::singleShot(1000, this, [=] {
+        QTimer::singleShot(1000, this, [myself, verifyAircraft] {
             // verify aircraft and also triggers new add if required
             // do not do this in the event loop, so we do this deferred
-            if (!myself || this->isShuttingDownOrDisconnected())
+            if (!myself || myself->isShuttingDownOrDisconnected())
             {
                 return;
             }
-            this->verifyAddedRemoteAircraft(verifyAircraft);
+            myself->verifyAddedRemoteAircraft(verifyAircraft);
         });
         return true;
     }
@@ -1892,7 +1899,7 @@ namespace swift::simplugin::fsxcommon
                     {
                         return;
                     }
-                    if (this->isShuttingDownDisconnectedOrNoAircraft(nextPendingAircraft.isTerrainProbe()))
+                    if (this->isShuttingDownOrDisconnected())
                     {
                         return;
                     }
@@ -2616,6 +2623,7 @@ namespace swift::simplugin::fsxcommon
 
     int CSimulatorFsxCommon::physicallyRemoveAllRemoteAircraft()
     {
+        return 0;
         // make sure they are not added again
         // cleaning here is somewhat redundant, but double checks
         m_addPendingAircraft.clear();
@@ -2716,9 +2724,41 @@ namespace swift::simplugin::fsxcommon
 
     HRESULT CSimulatorFsxCommon::initDataDefinitionsWhenConnected()
     {
+        const CSpecializedSimulatorSettings settings = this->getSimulatorSettings();
         return CSimConnectDefinitions::initDataDefinitionsWhenConnected(
-            m_hSimConnect, this->getSimulatorPluginInfo().getSimulatorInfo());
+            m_hSimConnect, this->getSimulatorPluginInfo().getSimulatorInfo(), settings.getGenericSettings());
     }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    bool CSimulatorFsxCommon::triggerSimConnectModelLoading()
+    {
+        if (!this->isConnected() || !m_hSimConnect)
+        {
+            CLogMessage(this).warning(u"Cannot trigger SimConnect model loading, not connected");
+            return false;
+        }
+        if (!this->getSimulatorPluginInfo().getSimulatorInfo().isMSFS2024())
+        {
+            return false;
+        }
+
+        // Reset state from any previous (completed or interrupted) enumeration
+        sSimmobjectLoadedState = {}; // bLoadStarted = bAirplaneLoaded = bHelicopterLoaded = bHotAirLoaded = false
+        vSimObjectsAndLiveries.clear();
+        vSimObjectsAndLiveries.shrink_to_fit();
+
+        const HRESULT hr = CSimConnectDefinitions::initOwnAircraftList(m_hSimConnect);
+        if (isFailure(hr))
+        {
+            CLogMessage(this).warning(u"Triggering SimConnect model loading failed");
+            return false;
+        }
+        CLogMessage(this).info(u"Triggered SimConnect model loading");
+        return true;
+    }
+#else
+    bool CSimulatorFsxCommon::triggerSimConnectModelLoading() { return false; }
+#endif
 
     HRESULT CSimulatorFsxCommon::initWhenConnected()
     {
