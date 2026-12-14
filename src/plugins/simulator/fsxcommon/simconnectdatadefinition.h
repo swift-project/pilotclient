@@ -138,7 +138,7 @@ namespace swift::simplugin::fsxcommon
         }
     };
 
-    //! Data struct of remote aircraft parts
+    //! Data struct of remote aircraft parts without lights
     struct DataDefinitionRemoteAircraftPartsWithoutLights
     {
         double flapsLeadingEdgeLeftPercent; //!< Leading edge  left in percent  0..1
@@ -195,6 +195,7 @@ namespace swift::simplugin::fsxcommon
         double lightLogo; //!< Is logo light on?
         double lightRecognition; //!< Is recognition light on
         double lightCabin; //!< Is cabin light on
+        double lightWing; //!< Is cabin light on
 
         //! Convert to lights
         swift::misc::aviation::CAircraftLights toLights() const;
