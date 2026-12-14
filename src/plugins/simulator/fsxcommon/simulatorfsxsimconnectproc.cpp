@@ -322,7 +322,7 @@ namespace swift::simplugin::fsxcommon
                     } // model
                     else if (subRequest == CSimConnectDefinitions::SimObjectLights)
                     {
-                        static_assert(sizeof(DataDefinitionRemoteAircraftLights) == 8 * sizeof(double),
+                        static_assert(sizeof(DataDefinitionRemoteAircraftLights) == 9 * sizeof(double),
                                       "DataDefinitionRemoteAircraftLights has an incorrect size.");
                         const DataDefinitionRemoteAircraftLights *remoteAircraftLights =
                             reinterpret_cast<const DataDefinitionRemoteAircraftLights *>(&pObjData->dwData);

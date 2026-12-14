@@ -273,6 +273,8 @@ namespace swift::simplugin::fsxcommon
                                              "LIGHT RECOGNITION", "Bool");
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
                                              "LIGHT CABIN", "Bool");
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
+                                             "LIGHT WING", "Bool");
 
         if (isFailure(hr))
         {
@@ -571,7 +573,7 @@ namespace swift::simplugin::fsxcommon
     CAircraftLights DataDefinitionRemoteAircraftLights::toLights() const
     {
         return CAircraftLights(dtb(lightStrobe), dtb(lightLanding), dtb(lightTaxi), dtb(lightBeacon), dtb(lightNav),
-                               dtb(lightLogo), dtb(lightRecognition), dtb(lightCabin));
+                               dtb(lightLogo), dtb(lightRecognition), dtb(lightCabin), dtb(lightWing));
     }
 
     QString DataDefinitionClientAreaSb::toQString() const
