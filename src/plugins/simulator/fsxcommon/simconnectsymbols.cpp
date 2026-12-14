@@ -47,6 +47,9 @@ using PfnSimConnect_RequestDataOnSimObject = HRESULT(__stdcall *)(HANDLE, SIMCON
                                                                   SIMCONNECT_DATA_DEFINITION_ID, SIMCONNECT_OBJECT_ID,
                                                                   SIMCONNECT_PERIOD, SIMCONNECT_DATA_REQUEST_FLAG,
                                                                   DWORD, DWORD, DWORD);
+using PfnSimConnect_RequestDataOnSimObjectType = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID,
+                                                                      SIMCONNECT_DATA_DEFINITION_ID, DWORD,
+                                                                      SIMCONNECT_SIMOBJECT_TYPE);
 using PfnSimConnect_RequestClientData = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_CLIENT_DATA_ID,
                                                              SIMCONNECT_DATA_REQUEST_ID,
                                                              SIMCONNECT_CLIENT_DATA_DEFINITION_ID,
@@ -100,6 +103,17 @@ using PfnSimConnect_ObserverAttachToEntityOn = HRESULT(__stdcall *)(HANDLE, cons
 using PfnSimConnect_CreateObserver = HRESULT(__stdcall *)(HANDLE, const char *, SIMCONNECT_DATA_OBSERVER);
 using PfnSimConnect_SetObserverLookAt = HRESULT(__stdcall *)(HANDLE, const char *, SIMCONNECT_DATA_LATLONALT);
 #endif
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+using PfnSimConnect_SimConnect_EnumerateSimObjectsAndLiveries = HRESULT(__stdcall *)(HANDLE, SIMCONNECT_DATA_REQUEST_ID,
+                                                                                     SIMCONNECT_SIMOBJECT_TYPE);
+using PfnSimConnect_AICreateNonATCAircraft_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *, const char *,
+                                                                      SIMCONNECT_DATA_INITPOSITION,
+                                                                      SIMCONNECT_DATA_REQUEST_ID);
+using PfnSimConnect_AICreateSimulatedObject_EX1 = HRESULT(__stdcall *)(HANDLE, const char *, const char *,
+                                                                       SIMCONNECT_DATA_INITPOSITION,
+                                                                       SIMCONNECT_DATA_REQUEST_ID);
+
+#endif
 
 //! The SimConnect Symbols
 //! \private
@@ -116,6 +130,7 @@ struct SimConnectSymbols
     PfnSimConnect_TransmitClientEvent SimConnect_TransmitClientEvent = nullptr;
     PfnSimConnect_SetClientData SimConnect_SetClientData = nullptr;
     PfnSimConnect_RequestDataOnSimObject SimConnect_RequestDataOnSimObject = nullptr;
+    PfnSimConnect_RequestDataOnSimObjectType SimConnect_RequestDataOnSimObjectType = nullptr;
     PfnSimConnect_RequestClientData SimConnect_RequestClientData = nullptr;
     PfnSimConnect_SubscribeToSystemEvent SimConnect_SubscribeToSystemEvent = nullptr;
     PfnSimConnect_MapClientEventToSimEvent SimConnect_MapClientEventToSimEvent = nullptr;
@@ -143,6 +158,11 @@ struct SimConnectSymbols
     PfnSimConnect_SetObserverLookAt SimConnect_SetObserverLookAt = nullptr;
     PfnSimConnect_OpenView SimConnect_OpenView = nullptr;
     PfnSimConnect_CloseView SimConnect_CloseView = nullptr;
+#endif
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    PfnSimConnect_SimConnect_EnumerateSimObjectsAndLiveries SimConnect_EnumerateSimObjectsAndLiveries = nullptr;
+    PfnSimConnect_AICreateNonATCAircraft_EX1 SimConnect_AICreateNonATCAircraft_EX1 = nullptr;
+    PfnSimConnect_AICreateSimulatedObject_EX1 SimConnect_AICreateSimulatedObject_EX1 = nullptr;
 #endif
 };
 
@@ -187,6 +207,9 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
                                                               "SimConnect_SetClientData");
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_RequestDataOnSimObject,
                                                               "SimConnect_RequestDataOnSimObject");
+    resolveSuccess =
+        resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_RequestDataOnSimObjectType,
+                                                 "SimConnect_RequestDataOnSimObjectType");
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_RequestClientData,
                                                               "SimConnect_RequestClientData");
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_SubscribeToSystemEvent,
@@ -206,6 +229,7 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
                                                               "SimConnect_AIReleaseControl");
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AICreateNonATCAircraft,
                                                               "SimConnect_AICreateNonATCAircraft");
+
     resolveSuccess =
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AICreateEnrouteATCAircraft,
                                                  "SimConnect_AICreateEnrouteATCAircraft");
@@ -215,6 +239,7 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
     resolveSuccess =
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AICreateSimulatedObject,
                                                  "SimConnect_AICreateSimulatedObject");
+
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_MapClientDataNameToID,
                                                               "SimConnect_MapClientDataNameToID");
     resolveSuccess = resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_CreateClientData,
@@ -222,6 +247,17 @@ bool resolveCommonSimConnectSymbols(QLibrary &simConnectDll)
     resolveSuccess =
         resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AddToClientDataDefinition,
                                                  "SimConnect_AddToClientDataDefinition");
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    resolveSuccess =
+        resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_EnumerateSimObjectsAndLiveries,
+                                                 "SimConnect_EnumerateSimObjectsAndLiveries");
+    resolveSuccess =
+        resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AICreateNonATCAircraft_EX1,
+                                                 "SimConnect_AICreateNonATCAircraft_EX1");
+    resolveSuccess =
+        resolveSuccess & resolveSimConnectSymbol(simConnectDll, gSymbols.SimConnect_AICreateSimulatedObject_EX1,
+                                                 "SimConnect_AICreateSimulatedObject_EX1");
+#endif
     return resolveSuccess;
 }
 
@@ -440,6 +476,32 @@ SIMCONNECTAPI SimConnect_AddToDataDefinition(HANDLE hSimConnect, SIMCONNECT_DATA
     return gSymbols.SimConnect_AddToDataDefinition(hSimConnect, DefineID, DatumName, UnitsName, DatumType, fEpsilon,
                                                    DatumID);
 }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+SIMCONNECTAPI SimConnect_EnumerateSimObjectsAndLiveries(HANDLE hSimConnect, SIMCONNECT_DATA_REQUEST_ID RequestID,
+                                                        SIMCONNECT_SIMOBJECT_TYPE Type)
+{
+    return gSymbols.SimConnect_EnumerateSimObjectsAndLiveries(hSimConnect, RequestID, Type);
+}
+
+SIMCONNECTAPI SimConnect_AICreateNonATCAircraft_EX1(HANDLE hSimConnect, const char *szContainerTitle,
+                                                    const char *szContainerLivery, const char *szTailNumber,
+                                                    SIMCONNECT_DATA_INITPOSITION InitPos,
+                                                    SIMCONNECT_DATA_REQUEST_ID RequestID)
+{
+    return gSymbols.SimConnect_AICreateNonATCAircraft_EX1(hSimConnect, szContainerTitle, szContainerLivery,
+                                                          szTailNumber, InitPos, RequestID);
+}
+
+SIMCONNECTAPI SimConnect_AICreateSimulatedObject_EX1(HANDLE hSimConnect, const char *szContainerTitle,
+                                                     const char *szContainerLivery,
+                                                     SIMCONNECT_DATA_INITPOSITION InitPos,
+                                                     SIMCONNECT_DATA_REQUEST_ID RequestID)
+{
+    return gSymbols.SimConnect_AICreateSimulatedObject_EX1(hSimConnect, szContainerTitle, szContainerLivery, InitPos,
+                                                           RequestID);
+}
+#endif
 
 SIMCONNECTAPI SimConnect_Text(HANDLE hSimConnect, SIMCONNECT_TEXT_TYPE type, float fTimeSeconds,
                               SIMCONNECT_CLIENT_EVENT_ID EventID, DWORD cbUnitSize, void *pDataSet)

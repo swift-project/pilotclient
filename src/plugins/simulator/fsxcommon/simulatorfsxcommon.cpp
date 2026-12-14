@@ -3,6 +3,7 @@
 
 #include "simulatorfsxcommon.h"
 
+#include <fstream>
 #include <type_traits>
 
 #include <QElapsedTimer>
@@ -15,6 +16,13 @@
 
 #include "config/buildconfig.h"
 #include "core/application.h"
+#include "core/context/contextsimulator.h"
+#include "core/modelsetbuilder.h"
+#include "core/webdataservices.h"
+#include "core/webdataservicesms.h"
+#include "gui/components/dbmappingcomponent.h"
+#include "gui/guiapplication.h"
+#include "gui/models/distributorlistmodel.h"
 #include "misc/aviation/airportlist.h"
 #include "misc/country.h"
 #include "misc/geo/elevationplane.h"
@@ -22,6 +30,8 @@
 #include "misc/math/mathutils.h"
 #include "misc/network/textmessage.h"
 #include "misc/simulation/aircraftmodel.h"
+#include "misc/simulation/data/modelcaches.h"
+#include "misc/simulation/distributorlist.h"
 #include "misc/simulation/fscommon/aircraftcfgparser.h"
 #include "misc/simulation/fscommon/bcdconversions.h"
 #include "misc/simulation/fscommon/fscommonutil.h"
@@ -32,8 +42,10 @@
 #include "misc/statusmessagelist.h"
 #include "misc/threadutils.h"
 #include "misc/verify.h"
+#include "misc/worker.h"
 
 using namespace swift::config;
+using namespace swift::core::context;
 using namespace swift::misc;
 using namespace swift::misc::aviation;
 using namespace swift::misc::physical_quantities;
@@ -41,12 +53,17 @@ using namespace swift::misc::geo;
 using namespace swift::misc::network;
 using namespace swift::misc::math;
 using namespace swift::misc::simulation;
+using namespace swift::misc::simulation::data;
 using namespace swift::misc::simulation::fscommon;
 using namespace swift::misc::simulation::fsx;
 using namespace swift::misc::simulation::settings;
 using namespace swift::core;
+using namespace swift::core::db;
 using namespace swift::simplugin::fscommon;
 
+using namespace swift::gui;
+using namespace swift::gui::models;
+using namespace swift::gui::components;
 namespace swift::simplugin::fsxcommon
 {
     CSimulatorFsxCommon::CSimulatorFsxCommon(const CSimulatorPluginInfo &info,
@@ -360,6 +377,292 @@ namespace swift::simplugin::fsxcommon
                  requestIdToString(m_dispatchRequestIdMaxTime))
             .arg(m_requestSimObjectDataCount);
     }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+
+    void CSimulatorFsxCommon::CacheSimObjectAndLiveries(const SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg)
+    {
+        for (unsigned i = 0; i < msg->dwArraySize; ++i)
+        {
+            const SIMCONNECT_ENUMERATE_SIMOBJECT_LIVERY &element = msg->rgData[i];
+
+            // combine aircraft title and livery name for database search
+            // const QString combined = QString(element.AircraftTitle) + " " + QString(element.LiveryName);
+
+            vSimObjectsAndLiveries.push_back(
+                { QString("%1 %2").arg(element.AircraftTitle, element.LiveryName).trimmed(),
+                  QString::fromUtf8(element.AircraftTitle), QString::fromUtf8(element.LiveryName) });
+        }
+
+        if (!sSimmobjectLoadedState.bLoadStarted)
+        {
+            sSimmobjectLoadedState.bLoadStarted = true;
+            CLogMessage(this).info(u"Start loading SimObjects and liverys from simulator");
+
+            const CStatusMessage m = CStatusMessage(this, CStatusMessage::SeverityInfo,
+                                                    u"Start loading SimObjects and liverys from simulator");
+        }
+
+        // Check the result set to detect the end of the transmission
+        switch (msg->dwRequestID)
+        {
+        case CSimConnectDefinitions::REQUEST_AIRPLANE:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bAirplaneLoaded = true;
+            break;
+        case CSimConnectDefinitions::REQUEST_HELICOPTER:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bHelicopterLoaded = true;
+            break;
+        case CSimConnectDefinitions::REQUEST_HOT_AIR:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) sSimmobjectLoadedState.bHotAirLoaded = true;
+            break;
+        default: break;
+        }
+
+        if (sSimmobjectLoadedState.bAirplaneLoaded && sSimmobjectLoadedState.bHelicopterLoaded &&
+            sSimmobjectLoadedState.bHotAirLoaded)
+        {
+            sSimmobjectLoadedState.bLoadStarted = false;
+            size_t countmodels = vSimObjectsAndLiveries.size();
+            CLogMessage(this).info(u"%1 SimObjects and Liveries loaded from SimConnect") << countmodels;
+
+            // now we try to create a new temporary model list
+            setSimObjectAndLiveries();
+
+            CLogMessage(this).info(u"finished new model set");
+        }
+    }
+
+    void CSimulatorFsxCommon::setSimObjectAndLiveries()
+    {
+        CLogMessage(this).info(u"%1 SimObjects and Liveries in vSimObjectsAndLiveries")
+            << vSimObjectsAndLiveries.size();
+
+        // cache access MUST happen here, in the GUI/main thread
+        const CSimulatorInfo simulator = this->getSimulatorInfo();
+        CCentralMultiSimulatorModelSetCachesProvider::modelCachesInstance().synchronizeCache(simulator);
+        m_currentModelSetSnapshot =
+            CCentralMultiSimulatorModelSetCachesProvider::modelCachesInstance().getCachedModels(simulator);
+
+        // IMPORTANT: take a copy here, in the GUI thread, BEFORE scheduling the worker.
+        // vSimObjectsAndLiveries is a member that can be concurrently modified
+        // (push_back) by CacheSimObjectAndLiveries() running in the GUI/dispatch thread
+        // while the worker thread is still iterating over it -> data race / dangling QString.
+        // By copying it here and passing the copy by value into the lambda, the worker
+        // thread only ever touches its own private copy.
+        std::vector<sSimObjectLivery> simObjectsAndLiveriesCopy = vSimObjectsAndLiveries;
+        vSimObjectsAndLiveries.clear(); // optional; prevents uncontrolled growth during repeated loading
+        vSimObjectsAndLiveries.shrink_to_fit();
+
+        // computation only, no cache access -> safe to run in worker thread
+        CWorker *worker = CWorker::fromTask(this, "createNewModelList",
+                                            [this, simObjectsAndLiveriesCopy = std::move(simObjectsAndLiveriesCopy)]() {
+                                                return this->buildNewModelSet(simObjectsAndLiveriesCopy);
+                                            });
+
+        // callback runs in the thread of "this" (GUI/main thread) -> cache access is safe here
+        worker->thenWithResult<CAircraftModelList>(this, [=](const CAircraftModelList &newSet) {
+            if (!newSet.isEmpty())
+            {
+                this->applyNewModelSetToCache(newSet);
+            }
+            CLogMessage(this).info(u"SimObjects and Liveries in vSimObjectsAndLiveries ready");
+        });
+    }
+
+    CAircraftModelList CSimulatorFsxCommon::buildNewModelSet(const std::vector<sSimObjectLivery> &simObjectsAndLiveries)
+    {
+        const CSpecializedSimulatorSettings settings = this->getSimulatorSettings();
+        CSimulatorSettings m_generic = settings.getGenericSettings();
+        QStringList excludePatterns = m_generic.getModelExcludeDirectoryPatterns();
+        QStringList filterList = m_generic.getModelDirectories();
+
+        bool gui_application = true;
+        bool useFilterList = true;
+        bool matchFilter = false;
+
+        QString guiName = sGui->getApplicationName();
+        if (guiName.contains("mapping")) gui_application = false;
+
+        const CAircraftMatcherSetup setup = m_matchingSettings.get();
+        bool skipExcluded = setup.getMatchingMode().testFlag(CAircraftMatcherSetup::ExcludeNoExcluded);
+
+        CAircraftModelList newModels;
+
+        // use the parameter (local copy), NOT the member vSimObjectsAndLiveries
+        for (int i = 0; i < static_cast<int>(simObjectsAndLiveries.size()); ++i)
+        {
+            const sSimObjectLivery &modelLivery = simObjectsAndLiveries[i];
+
+            CAircraftModel model;
+            CAircraftModel modelFromDb =
+                sGui->getWebDataServices()->getModelForModelString(modelLivery.szSimObjectCombinedTitle.trimmed());
+
+            // model is marked as excluded in the database, so skip it
+            if (modelFromDb.getModelMode() == CAircraftModel::Exclude && skipExcluded && gui_application)
+            {
+                continue;
+            }
+
+            // If the model is in the database, there is a DbKey
+            int modelkey = modelFromDb.getDbKey();
+            if (modelkey) model = modelFromDb; // copy all data from db
+
+            // we need the combined string of the model for further processing
+            model.setModelString(modelLivery.szSimObjectCombinedTitle);
+            model.setModelLivery(modelLivery.szLiveryName);
+            model.setModelType(CAircraftModel::TypeOwnSimulatorModel);
+            if (!modelkey) model.setModelType(CAircraftModel::TypeManuallySet);
+            model.setSimulator(this->getSimulatorInfo());
+
+            bool excluded = false;
+            for (const QString &rawPattern : excludePatterns)
+            {
+                const QString pattern = rawPattern.trimmed();
+                if (pattern.isEmpty()) continue;
+                if (model.getModelString().contains(pattern, Qt::CaseInsensitive))
+                {
+                    excluded = true;
+                    break;
+                }
+            }
+            if (excluded) continue; // skip adding this model
+
+            if (useFilterList)
+            {
+                matchFilter = false;
+                for (const QString &rawFilter : filterList)
+                {
+                    if (rawFilter.trimmed().contains("*"))
+                    {
+                        // wildcard found, disable filter list
+                        useFilterList = false;
+                        continue;
+                    }
+                    const QString filter = rawFilter.trimmed();
+                    if (model.getModelString().contains(filter, Qt::CaseInsensitive))
+                    {
+                        matchFilter = true;
+                        break;
+                    }
+                }
+            }
+            if (useFilterList && !matchFilter) continue; // skip adding this model
+
+            newModels.replaceOrAddModelWithString(model, Qt::CaseInsensitive);
+        }
+
+        CAircraftModelList newModelList;
+        CAircraftModelList NewSet;
+
+        // store the model in the new list
+        newModelList.replaceOrAddModelsWithString(newModels, Qt::CaseInsensitive);
+
+        CLogMessage(this).info(u"%1 SimObjects and Liveries in newModelList") << newModelList.size();
+
+        if (newModelList.isEmpty())
+        {
+            return NewSet;
+        }
+
+        m_simulatorInfo = this->getSimulatorInfo();
+
+        bool givenDistributorsOnly = false;
+        bool dbDataOnly = false;
+        bool dbIcaoOnly = false;
+        bool incremnental = false;
+        bool sortByDistributor = true;
+        bool consolidateWithDb = false;
+        bool ShowAllInstalledModels = true; // msfs20424 always show all installed models
+
+        if (gui_application)
+        {
+            givenDistributorsOnly = m_generic.getPropertyDistributorFiltered();
+            dbDataOnly = m_generic.getPropertyWithDbEntry();
+            incremnental = false;
+            consolidateWithDb = true;
+            ShowAllInstalledModels = true;
+        }
+
+        // CDistributorList distributorList;
+        // for (const QString &name : distributorNames) { distributorList.push_back(CDistributor(name)); }
+        CDistributorList distributorList = sGui->getWebDataServices()->getDistributors();
+
+        CModelSetBuilder builder(nullptr);
+        CModelSetBuilder::Builder options =
+            givenDistributorsOnly ? CModelSetBuilder::GivenDistributorsOnly : CModelSetBuilder::NoOptions;
+        if (dbDataOnly)
+        {
+            options |= CModelSetBuilder::OnlyDbData;
+        }
+        if (dbIcaoOnly)
+        {
+            options |= CModelSetBuilder::OnlyDbIcaoCodes;
+        }
+        if (incremnental)
+        {
+            options |= CModelSetBuilder::Incremental;
+        }
+        if (sortByDistributor)
+        {
+            options |= CModelSetBuilder::SortByDistributors;
+        }
+        if (consolidateWithDb)
+        {
+            options |= CModelSetBuilder::ConsolidateWithDb;
+        }
+        if (ShowAllInstalledModels)
+        {
+            options |= CModelSetBuilder::ShowAllInstalledModels;
+        }
+        const CSimulatorInfo &simulator = this->getSimulatorInfo();
+
+        const CAircraftModelList currentSet = m_currentModelSetSnapshot;
+
+        NewSet = builder.buildModelSet(simulator, newModelList, currentSet, options, distributorList);
+        NewSet.setSimulatorInfo(simulator);
+
+        CLogMessage(this).info(u"%1 SimObjects and Liveries in DbModelList") << NewSet.size();
+
+        return NewSet;
+    }
+
+    void CSimulatorFsxCommon::applyNewModelSetToCache(const CAircraftModelList &newSet)
+    {
+        const CSimulatorInfo simulator = this->getSimulatorInfo();
+        QString guiName = sGui->getApplicationName();
+        const bool gui_application = !guiName.contains("mapping");
+
+        // for swiftgui it is enough to set the cache here
+        if (gui_application)
+            CCentralMultiSimulatorModelSetCachesProvider::modelCachesInstance().setModelsForSimulator(newSet,
+                                                                                                      simulator);
+        CCentralMultiSimulatorModelCachesProvider::modelCachesInstance().setCachedModels(newSet, simulator);
+
+        sGui->getIContextSimulator()->setModelSetLoaderSimulator(simulator);
+
+        const CStatusMessage m = CStatusMessage(this, CStatusMessage::SeverityInfo,
+                                                u"Loading SimObjects and Liveries from the Simulator completed");
+        Q_UNUSED(m)
+    }
+
+    int CSimulatorFsxCommon::writeSimObjectsAndLiveriesToFile(CAircraftModelList Modelset)
+    {
+
+        int counter = 0;
+        const std::string dateiname = "aircraftlist.txt";
+        std::ofstream datei(dateiname, std::ios::out);
+        if (!datei) return 0;
+        for (int i = 0; i < static_cast<int>(Modelset.size()); ++i)
+        {
+            datei << Modelset[i].getShortModelString().toStdString()
+                  << "::" << Modelset[i].getModelLivery().toStdString() << "::" << Modelset[i].getDbKey() << std::endl;
+            ++counter;
+        }
+        datei.close();
+        return counter;
+    }
+
+#endif
 
     bool CSimulatorFsxCommon::requestElevation(const ICoordinateGeodetic &reference, const CCallsign &aircraftCallsign)
     {
@@ -1242,14 +1545,14 @@ namespace swift::simplugin::fsxcommon
         // we know the object has been created. But it can happen it is directly removed afterwards
         const CSimulatedAircraft verifyAircraft(simObject.getAircraft());
         const QPointer<CSimulatorFsxCommon> myself(this);
-        QTimer::singleShot(1000, this, [=] {
+        QTimer::singleShot(1000, this, [myself, verifyAircraft] {
             // verify aircraft and also triggers new add if required
             // do not do this in the event loop, so we do this deferred
-            if (!myself || this->isShuttingDownOrDisconnected())
+            if (!myself || myself->isShuttingDownOrDisconnected())
             {
                 return;
             }
-            this->verifyAddedRemoteAircraft(verifyAircraft);
+            myself->verifyAddedRemoteAircraft(verifyAircraft);
         });
         return true;
     }
@@ -1596,7 +1899,7 @@ namespace swift::simplugin::fsxcommon
                     {
                         return;
                     }
-                    if (this->isShuttingDownDisconnectedOrNoAircraft(nextPendingAircraft.isTerrainProbe()))
+                    if (this->isShuttingDownOrDisconnected())
                     {
                         return;
                     }
@@ -2065,53 +2368,72 @@ namespace swift::simplugin::fsxcommon
             }
         }
 
-        // under flow can cause a model not to be added
-        // FSX: underflow and NO(!) gnd flag can cause adding/remove issue
-        // P3D: underflow did not cause such issue
+        // TODO TZ handle underflow properly
         CStatusMessage underflowStatus;
         const SIMCONNECT_DATA_INITPOSITION initialPosition =
             CSimulatorFsxCommon::aircraftSituationToFsxPosition(initialSituation, sendGround, true, &underflowStatus);
 
-        const QString modelString(newRemoteAircraft.getModelString());
+        // In MSFS 2024, the model string is formed by combining the title and the livery.
+        QString modelString(newRemoteAircraft.getShortModelString());
+        const QString modelLiveryString(newRemoteAircraft.getLiveryString());
+
         if (this->showDebugLogMessage())
         {
-            this->debugLogMessage(Q_FUNC_INFO, QStringLiteral("CS: '%1' model: '%2' request: %3, init pos: %4")
-                                                   .arg(callsign.toQString(), modelString)
-                                                   .arg(requestId)
-                                                   .arg(fsxPositionToString(initialPosition)));
+            this->debugLogMessage(Q_FUNC_INFO,
+                                  QStringLiteral("CS: '%1' model: '%2' livery: %3 request: %4, init pos: %5")
+                                      .arg(callsign.toQString(), modelString, modelLiveryString)
+                                      .arg(requestId)
+                                      .arg(fsxPositionToString(initialPosition)));
         }
 
-        const QByteArray modelStringBa = toFsxChar(modelString);
+        const QByteArray modelStringBa = toFsxChar(modelString).trimmed();
+        const QByteArray modelLiveryBa = toFsxChar(modelLiveryString).trimmed();
         const QByteArray csBa = toFsxChar(callsign.toQString().left(12));
         CSimConnectObject::SimObjectType type = CSimConnectObject::AircraftNonAtc;
         HRESULT hr = S_OK;
 
-        if (probe)
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        if (this->isAddingAsSimulatedObjectEnabled() && correspondingSimObject.hasCallsign() &&
+            correspondingSimObject.getAddingExceptions() > 0 &&
+            correspondingSimObject.getType() == CSimConnectObject::AircraftNonAtc)
         {
-            hr = SimConnect_AICreateSimulatedObject(m_hSimConnect, modelStringBa.constData(), initialPosition,
-                                                    requestId);
-            type = CSimConnectObject::TerrainProbe;
+            CStatusMessage(this).warning(
+                u"Model '%1' for '%2' failed %3 time(s) before, using SimConnect_AICreateSimulatedObject_EX1 now")
+                << newRemoteAircraft.getModelString() << callsign.toQString()
+                << correspondingSimObject.getAddingExceptions();
+
+            hr = SimConnect_AICreateSimulatedObject_EX1(m_hSimConnect, modelStringBa.constData(),
+                                                        modelLiveryBa.constData(), initialPosition, requestId);
+
+            type = CSimConnectObject::AircraftSimulatedObject;
         }
         else
         {
-            if (this->isAddingAsSimulatedObjectEnabled() && correspondingSimObject.hasCallsign() &&
-                correspondingSimObject.getAddingExceptions() > 0 &&
-                correspondingSimObject.getType() == CSimConnectObject::AircraftNonAtc)
-            {
-                CStatusMessage(this).warning(
-                    u"Model '%1' for '%2' failed %1 time(s) before, using AICreateSimulatedObject now")
-                    << newRemoteAircraft.getModelString() << callsign.toQString();
-                hr = SimConnect_AICreateSimulatedObject(m_hSimConnect, modelStringBa.constData(), initialPosition,
-                                                        requestId);
-                type = CSimConnectObject::AircraftSimulatedObject;
-            }
-            else
-            {
-                hr = SimConnect_AICreateNonATCAircraft(m_hSimConnect, modelStringBa.constData(), csBa.constData(),
-                                                       initialPosition, requestId);
-                type = CSimConnectObject::AircraftNonAtc;
-            }
+            hr = SimConnect_AICreateNonATCAircraft_EX1(m_hSimConnect, modelStringBa.constData(),
+                                                       modelLiveryBa.constData(), csBa.constData(), initialPosition,
+                                                       requestId);
+
+            type = CSimConnectObject::AircraftNonAtc;
         }
+#else
+        if (this->isAddingAsSimulatedObjectEnabled() && correspondingSimObject.hasCallsign() &&
+            correspondingSimObject.getAddingExceptions() > 0 &&
+            correspondingSimObject.getType() == CSimConnectObject::AircraftNonAtc)
+        {
+            CStatusMessage(this).warning(
+                u"Model '%1' for '%2' failed %1 time(s) before, using AICreateSimulatedObject now")
+                << newRemoteAircraft.getModelString() << callsign.toQString();
+            hr = SimConnect_AICreateSimulatedObject(m_hSimConnect, modelStringBa.constData(), initialPosition,
+                                                    requestId);
+            type = CSimConnectObject::AircraftSimulatedObject;
+        }
+        else
+        {
+            hr = SimConnect_AICreateNonATCAircraft(m_hSimConnect, modelStringBa.constData(), csBa.constData(),
+                                                   initialPosition, requestId);
+            type = CSimConnectObject::AircraftNonAtc;
+        }
+#endif
 
         if (!underflowStatus.isEmpty())
         {
@@ -2301,6 +2623,7 @@ namespace swift::simplugin::fsxcommon
 
     int CSimulatorFsxCommon::physicallyRemoveAllRemoteAircraft()
     {
+        return 0;
         // make sure they are not added again
         // cleaning here is somewhat redundant, but double checks
         m_addPendingAircraft.clear();
@@ -2401,9 +2724,41 @@ namespace swift::simplugin::fsxcommon
 
     HRESULT CSimulatorFsxCommon::initDataDefinitionsWhenConnected()
     {
+        const CSpecializedSimulatorSettings settings = this->getSimulatorSettings();
         return CSimConnectDefinitions::initDataDefinitionsWhenConnected(
-            m_hSimConnect, this->getSimulatorPluginInfo().getSimulatorInfo());
+            m_hSimConnect, this->getSimulatorPluginInfo().getSimulatorInfo(), settings.getGenericSettings());
     }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    bool CSimulatorFsxCommon::triggerSimConnectModelLoading()
+    {
+        if (!this->isConnected() || !m_hSimConnect)
+        {
+            CLogMessage(this).warning(u"Cannot trigger SimConnect model loading, not connected");
+            return false;
+        }
+        if (!this->getSimulatorPluginInfo().getSimulatorInfo().isMSFS2024())
+        {
+            return false;
+        }
+
+        // Reset state from any previous (completed or interrupted) enumeration
+        sSimmobjectLoadedState = {}; // bLoadStarted = bAirplaneLoaded = bHelicopterLoaded = bHotAirLoaded = false
+        vSimObjectsAndLiveries.clear();
+        vSimObjectsAndLiveries.shrink_to_fit();
+
+        const HRESULT hr = CSimConnectDefinitions::initOwnAircraftList(m_hSimConnect);
+        if (isFailure(hr))
+        {
+            CLogMessage(this).warning(u"Triggering SimConnect model loading failed");
+            return false;
+        }
+        CLogMessage(this).info(u"Triggered SimConnect model loading");
+        return true;
+    }
+#else
+    bool CSimulatorFsxCommon::triggerSimConnectModelLoading() { return false; }
+#endif
 
     HRESULT CSimulatorFsxCommon::initWhenConnected()
     {

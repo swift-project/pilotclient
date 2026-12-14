@@ -38,10 +38,14 @@ namespace swift::simplugin::msfs2024
     void CSimulatorMsFs2024::setTrueAltitude(CAircraftSituation &aircraftSituation,
                                              const DataDefinitionOwnAircraft &simulatorOwnAircraft)
     {
-        aircraftSituation.setAltitude(
-            CAltitude(simulatorOwnAircraft.altitudeCalibratedFt, CAltitude::MeanSeaLevel, CLengthUnit::ft()));
-        m_altitudeDelta = { simulatorOwnAircraft.altitudeFt - simulatorOwnAircraft.altitudeCalibratedFt,
-                            CLengthUnit::ft() };
+        double calibratedFt = simulatorOwnAircraft.altitudeCalibratedFt;
+        if (std::isnan(calibratedFt) || std::isinf(calibratedFt))
+        {
+            calibratedFt = simulatorOwnAircraft.altitudeFt; // Fallback auf Standard-Altitude
+        }
+
+        aircraftSituation.setAltitude(CAltitude(calibratedFt, CAltitude::MeanSeaLevel, CLengthUnit::ft()));
+        m_altitudeDelta = { simulatorOwnAircraft.altitudeFt - calibratedFt, CLengthUnit::ft() };
     }
 
     void CSimulatorMsFs2024Listener::startImpl()

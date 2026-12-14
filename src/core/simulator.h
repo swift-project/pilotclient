@@ -147,6 +147,11 @@ namespace swift::core
         //! Recalculate all aircraft
         virtual void recalculateAllAircraft();
 
+        //! Trigger (re-)loading of the installed models via the existing SimConnect connection
+        //! \remark default implementation does nothing and returns false, has to be overridden by drivers
+        //! supporting SimConnect based model loading (e.g. MSFS2024)
+        virtual bool triggerSimConnectModelLoading() { return false; }
+
         //! Flight network has been connected
         //! \remark hint if network connected and we expect any planes
         //! \sa ISimulator::isFlightNetworkConnected

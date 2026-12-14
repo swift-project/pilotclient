@@ -88,6 +88,7 @@ namespace swift::core::context
         // Validation
         m_validator = new CBackgroundValidation(this);
         this->setValidator(this->getSimulatorPluginInfo().getSimulator());
+        this->setValidator(this->getSimulatorPluginInfo().getSimulator());
         connect(this, &CContextSimulator::simulatorChanged, this, &CContextSimulator::setValidator);
         connect(m_validator, &CBackgroundValidation::validated, this, &CContextSimulator::validatedModelSet,
                 Qt::QueuedConnection);
@@ -291,6 +292,20 @@ namespace swift::core::context
         return m_modelSetSimulator.get();
     }
 
+    bool CContextSimulator::triggerSimConnectModelLoading()
+    {
+        if (isDebugEnabled())
+        {
+            CLogMessage(this, CLogCategories::contextSlot()).debug() << Q_FUNC_INFO;
+        }
+        if (!m_simulatorPlugin.second || !m_simulatorPlugin.second->isConnected())
+        {
+            CLogMessage(this).warning(u"No simulator connected, cannot trigger SimConnect model loading");
+            return false;
+        }
+        return m_simulatorPlugin.second->triggerSimConnectModelLoading();
+    }
+
     void CContextSimulator::setModelSetLoaderSimulator(const CSimulatorInfo &simulator)
     {
         Q_ASSERT_X(simulator.isSingleSimulator(), Q_FUNC_INFO, "Need single simulator");
@@ -298,10 +313,7 @@ namespace swift::core::context
         {
             CLogMessage(this, CLogCategories::contextSlot()).debug() << Q_FUNC_INFO;
         }
-        if (this->isSimulatorAvailable())
-        {
-            return;
-        } // if a plugin is loaded, do ignore this
+        if (this->isSimulatorAvailable() && !simulator.isMSFS2024()) return; // if a plugin is loaded, do ignore this
         m_modelSetSimulator.set(simulator);
         const CAircraftModelList models = this->getModelSet(); // cache synced
         m_aircraftMatcher.setModelSet(models, simulator, false);
