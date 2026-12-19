@@ -160,7 +160,8 @@ namespace swift::simplugin::fsxcommon
         //! @}
 
         //! \copydoc swift::misc::simulation::ISimulationEnvironmentProvider::requestElevation
-        //! \remark x86 FSX version, x64 version is overridden
+        //! \remark x86 FSX version, P3D version is overridden and MSFS/MSFS24 currently do not use terrain probes by
+        //! default
         //! \sa CSimulatorFsxCommon::is
         virtual bool requestElevation(const swift::misc::geo::ICoordinateGeodetic &reference,
                                       const swift::misc::aviation::CCallsign &aircraftCallsign) override;
