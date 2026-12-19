@@ -107,6 +107,9 @@ namespace swift::core
             //! \copydoc swift::core::context::IContextSimulator::setModelSetLoaderSimulator
             void setModelSetLoaderSimulator(const swift::misc::simulation::CSimulatorInfo &simulator) override;
 
+            //! \copydoc swift::core::context::IContextSimulator::triggerModelLoading
+            bool triggerModelLoading() override;
+
             //! \copydoc swift::core::context::IContextSimulator::simulatorsWithInitializedModelSet
             swift::misc::simulation::CSimulatorInfo simulatorsWithInitializedModelSet() const override;
 

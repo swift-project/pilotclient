@@ -24,6 +24,10 @@ namespace swift::misc::simulation
         //! Loader instance
         IAircraftModelLoader *loaderInstance(const CSimulatorInfo &simulator);
 
+        //! Models delivered by a simulator, passed on to the loader of that simulator if one exists
+        //! \remark never creates a loader, so it is safe in processes which do not load models
+        void onSimulatorModelsLoaded(const CSimulatorInfo &simulator, const CAircraftModelList &models);
+
         //! Singleton
         static CMultiAircraftModelLoaderProvider &multiModelLoaderInstance();
 
@@ -48,6 +52,9 @@ namespace swift::misc::simulation
 
         //! \copydoc IAircraftModelLoader::cacheChanged
         void cacheChanged(const CSimulatorInfo &simulator);
+
+        //! \copydoc IAircraftModelLoader::simulatorModelsRequested
+        void simulatorModelsRequested(const CSimulatorInfo &simulator);
 
     private:
         IAircraftModelLoader *m_loaderP3D = nullptr;

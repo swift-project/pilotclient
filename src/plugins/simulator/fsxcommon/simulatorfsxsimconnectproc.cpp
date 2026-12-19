@@ -267,11 +267,17 @@ namespace swift::simplugin::fsxcommon
                 simulatorFsxP3D->updateOwnAircraftFromSimulator(*ownAircaft);
                 break;
             }
-            case CSimConnectDefinitions::RequestOwnAircraftTitle:
+            case CSimConnectDefinitions::RequestOwnAircraftModelInfo:
             {
                 const DataDefinitionOwnAircraftModel *dataDefinitionModel =
                     reinterpret_cast<const DataDefinitionOwnAircraftModel *>(&pObjData->dwData);
-                const CAircraftModel model(dataDefinitionModel->title, CAircraftModel::TypeOwnSimulatorModel);
+#ifndef SWIFT_BUILD_MSFS2024_PLUGIN
+                const QString modelString(dataDefinitionModel->title);
+#else
+                const QString modelString = CSimulatorFsxCommon::combinedModelString(
+                    QString::fromUtf8(dataDefinitionModel->title), QString::fromUtf8(dataDefinitionModel->livery));
+#endif
+                const CAircraftModel model(modelString, CAircraftModel::TypeOwnSimulatorModel);
                 simulatorFsxP3D->reverseLookupAndUpdateOwnAircraftModel(model);
                 break;
             }
@@ -310,7 +316,11 @@ namespace swift::simplugin::fsxcommon
                     } // position
                     else if (subRequest == CSimConnectDefinitions::SimObjectModel)
                     {
-                        static_assert(sizeof(DataDefinitionRemoteAircraftModel) == sizeof(double) + 168 + 256,
+                        static_assert(sizeof(DataDefinitionRemoteAircraftModel) == sizeof(double) + 168 + 256
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+                                                                                       + 256
+#endif
+                                      ,
                                       "DataDefinitionRemoteAircraftModel has an incorrect size.");
                         const DataDefinitionRemoteAircraftModel *remoteAircraftModel =
                             reinterpret_cast<const DataDefinitionRemoteAircraftModel *>(&pObjData->dwData);
@@ -392,6 +402,20 @@ namespace swift::simplugin::fsxcommon
             }
             break; // SIMCONNECT_RECV_ID_SIMOBJECT_DATA
         }
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        case SIMCONNECT_RECV_ID_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST:
+        {
+            const auto *msg = static_cast<SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *>(pData);
+            switch (msg->dwRequestID)
+            {
+            case CSimConnectDefinitions::REQUEST_AIRPLANE:
+            case CSimConnectDefinitions::REQUEST_HELICOPTER:
+            case CSimConnectDefinitions::REQUEST_HOT_AIR: simulatorFsxP3D->cacheSimObjectAndLiveries(msg); break;
+            }
+
+            break;
+        }
+#endif
         case SIMCONNECT_RECV_ID_CLIENT_DATA:
         {
             if (!simulatorFsxP3D->m_useSbOffsets)

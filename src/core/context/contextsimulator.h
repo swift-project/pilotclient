@@ -79,6 +79,11 @@ namespace swift::core::context
         //! \remark still int for DBus
         void simulatorStatusChanged(int status);
 
+        //! Installed models of the simulator have been loaded
+        //! \sa ISimulator::simulatorModelsLoaded
+        void simulatorModelsLoaded(swift::misc::simulation::CSimulatorInfo simulator,
+                                   swift::misc::simulation::CAircraftModelList models);
+
         //! Simulator plugin loaded / unloaded (default info)
         void simulatorPluginChanged(const swift::misc::simulation::CSimulatorPluginInfo &info);
 
@@ -174,6 +179,10 @@ namespace swift::core::context
         //! Set the model set loader simulator directly
         //! \note for testing purposes and can be used if no simulator is connected
         virtual void setModelSetLoaderSimulator(const swift::misc::simulation::CSimulatorInfo &simulator) = 0;
+
+        //! Trigger (re-)loading of installed models from the simulator
+        //! \remark only supported by drivers which implement ISimulator::triggerModelLoading
+        virtual bool triggerModelLoading() = 0;
 
         //! Simulators which have an initialized model set
         virtual swift::misc::simulation::CSimulatorInfo simulatorsWithInitializedModelSet() const = 0;

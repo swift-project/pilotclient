@@ -33,7 +33,7 @@ namespace swift::simplugin::fsxcommon
         switch (request)
         {
         case RequestOwnAircraft: return ownAircraft;
-        case RequestOwnAircraftTitle: return title;
+        case RequestOwnAircraftModelInfo: return title;
         case RequestSbData: return sbData;
         case RequestFacility: return facility;
         case RequestEndMarker: return end;
@@ -85,6 +85,10 @@ namespace swift::simplugin::fsxcommon
         {
             hr += initMSFSTransponder(hSimConnect);
         }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        hr += initSimObjectList(hSimConnect);
+#endif
         return hr;
     }
 
@@ -193,8 +197,12 @@ namespace swift::simplugin::fsxcommon
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraft,
                                              "INDICATED ALTITUDE CALIBRATED", "Feet");
 
-        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "TITLE",
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftModelInfo, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftModelInfo,
+                                             "LIVERY NAME", nullptr, SIMCONNECT_DATATYPE_STRING256);
+#endif
         if (isFailure(hr))
         {
             CLogMessage(static_cast<CSimConnectDefinitions *>(nullptr)).error(u"SimConnect error: initOwnAircraft %1")
@@ -312,6 +320,10 @@ namespace swift::simplugin::fsxcommon
                                              "ATC FLIGHT NUMBER", nullptr, SIMCONNECT_DATATYPE_STRING8);
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftModelData, "TITLE",
                                              nullptr, SIMCONNECT_DATATYPE_STRING256);
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftModelData,
+                                             "LIVERY NAME", nullptr, SIMCONNECT_DATATYPE_STRING256);
+#endif
         if (isFailure(hr))
         {
             CLogMessage(static_cast<CSimConnectDefinitions *>(nullptr))
@@ -439,6 +451,28 @@ namespace swift::simplugin::fsxcommon
         }
         return hr;
     }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    HRESULT CSimConnectDefinitions::initSimObjectList(const HANDLE hSimConnect)
+    {
+
+        HRESULT hr = s_ok();
+        hr += SimConnect_EnumerateSimObjectsAndLiveries(hSimConnect, CSimConnectDefinitions::REQUEST_AIRPLANE,
+                                                        SIMCONNECT_SIMOBJECT_TYPE_AIRCRAFT);
+        hr += SimConnect_EnumerateSimObjectsAndLiveries(hSimConnect, CSimConnectDefinitions::REQUEST_HELICOPTER,
+                                                        SIMCONNECT_SIMOBJECT_TYPE_HELICOPTER);
+        hr += SimConnect_EnumerateSimObjectsAndLiveries(hSimConnect, CSimConnectDefinitions::REQUEST_HOT_AIR,
+                                                        SIMCONNECT_SIMOBJECT_TYPE_HOT_AIR_BALLOON);
+
+        if (isFailure(hr))
+        {
+            CLogMessage(static_cast<CSimConnectDefinitions *>(nullptr))
+                    .error(u"SimConnect error: initOwnAircraftList %1")
+                << hr;
+        }
+        return hr;
+    }
+#endif
 
     DataDefinitionRemoteAircraftPartsWithoutLights::DataDefinitionRemoteAircraftPartsWithoutLights()
     {

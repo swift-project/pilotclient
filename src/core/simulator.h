@@ -147,6 +147,10 @@ namespace swift::core
         //! Recalculate all aircraft
         virtual void recalculateAllAircraft();
 
+        //! Trigger (re-)loading of the installed models if the simulator supports it
+        //! \returns false if not implemented or failure, else true
+        virtual bool triggerModelLoading() { return false; }
+
         //! Flight network has been connected
         //! \remark hint if network connected and we expect any planes
         //! \sa ISimulator::isFlightNetworkConnected
@@ -361,6 +365,10 @@ namespace swift::core
 
         //! Emitted when own aircraft model has changed
         void ownAircraftModelChanged(const swift::misc::simulation::CAircraftModel &model);
+
+        //! The installed models of the simulator have been loaded, requested via triggerModelLoading
+        void simulatorModelsLoaded(const swift::misc::simulation::CSimulatorInfo &simulator,
+                                   const swift::misc::simulation::CAircraftModelList &models);
 
         //! Render restrictions have been changed
         void renderRestrictionsChanged(bool restricted, bool enabled, int maxAircraft,

@@ -291,6 +291,20 @@ namespace swift::core::context
         return m_modelSetSimulator.get();
     }
 
+    bool CContextSimulator::triggerModelLoading()
+    {
+        if (isDebugEnabled())
+        {
+            CLogMessage(this, CLogCategories::contextSlot()).debug() << Q_FUNC_INFO;
+        }
+        if (!m_simulatorPlugin.second || !m_simulatorPlugin.second->isConnected())
+        {
+            CLogMessage(this).warning(u"No simulator connected, cannot trigger simulator model loading");
+            return false;
+        }
+        return m_simulatorPlugin.second->triggerModelLoading();
+    }
+
     void CContextSimulator::setModelSetLoaderSimulator(const CSimulatorInfo &simulator)
     {
         Q_ASSERT_X(simulator.isSingleSimulator(), Q_FUNC_INFO, "Need single simulator");
@@ -658,6 +672,11 @@ namespace swift::core::context
         c = connect(simulator, &ISimulator::driverMessages, this, &IContextSimulator::driverMessages);
         Q_ASSERT(c);
         c = connect(simulator, &ISimulator::autoPublishDataWritten, this, &IContextSimulator::autoPublishDataWritten);
+        Q_ASSERT(c);
+
+        // the driver may emit from its own thread, queued delivery into the thread of this context
+        c = connect(simulator, &ISimulator::simulatorModelsLoaded, this, &IContextSimulator::simulatorModelsLoaded,
+                    Qt::QueuedConnection);
         Q_ASSERT(c);
 
         // disconnect for X-Plane FPS below 20

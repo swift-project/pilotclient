@@ -10,6 +10,7 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QPair>
 #include <QtPlugin>
 
 #include "config/buildconfig.h"
@@ -114,6 +115,21 @@ namespace swift::simplugin::fsxcommon
         }
     };
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    //! Models read from SimConnect: key is "Title Livery" (or "Title" without livery),
+    //! value is (title, livery name)
+    using SimObjectsAndLiveries = QHash<QString, QPair<QString, QString>>;
+
+    //! Flags for the load status of reading from the SimConnect
+    struct SimObjectLoaded
+    {
+        bool m_loadStarted = false;
+        bool m_airplaneLoaded = false;
+        bool m_helicopterLoaded = false;
+        bool m_hotAirLoaded = false;
+    };
+#endif
+
     //! FSX Simulator Implementation
     class CSimulatorFsxCommon : public fscommon::CSimulatorFsCommon
     {
@@ -166,6 +182,20 @@ namespace swift::simplugin::fsxcommon
         virtual bool requestElevation(const swift::misc::geo::ICoordinateGeodetic &reference,
                                       const swift::misc::aviation::CCallsign &aircraftCallsign) override;
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        //! \copydoc swift::core::ISimulator::triggerSimConnectModelLoading
+        bool triggerModelLoading() override;
+
+        //! saves the SimObjects received from the simulator
+        void cacheSimObjectAndLiveries(const SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg);
+
+        //! Combined model string "Title Livery", or just "Title" if there is no livery
+        static QString combinedModelString(const QString &title, const QString &livery);
+
+        //! (title, livery) for a combined model string
+        //! \return the pair, or an empty pair if unknown
+        QPair<QString, QString> findSimObjectAndLivery(const QString &modelString) const;
+#endif
         //! Tracing right now?
         bool isTracingSendId() const;
 
@@ -694,6 +724,14 @@ namespace swift::simplugin::fsxcommon
 
         //! Request id to string
         static QString requestIdToString(DWORD requestId);
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        //! status of loaded sim objects
+        SimObjectLoaded m_simObjectLoadedState;
+
+        //! sim objects and liveries read from simconnect, keyed by combined model string for fast lookup
+        SimObjectsAndLiveries m_simObjectsAndLiveriesByModelString;
+#endif
 
     public:
         //! @{

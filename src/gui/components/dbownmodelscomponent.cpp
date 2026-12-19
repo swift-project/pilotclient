@@ -14,6 +14,7 @@
 #include "ui_dbownmodelscomponent.h"
 
 #include "config/buildconfig.h"
+#include "core/context/contextsimulator.h"
 #include "core/db/databaseutils.h"
 #include "core/webdataservices.h"
 #include "gui/components/simulatorselector.h"
@@ -39,6 +40,62 @@ using namespace swift::gui::models;
 
 namespace swift::gui::components
 {
+    namespace
+    {
+        //! Connects the model loaders with the simulator context of this process.
+        void connectModelLoadersToSimulator()
+        {
+            static bool initialized = false;
+            static QPointer<swift::core::context::IContextSimulator> completionContext;
+
+            // a loader requests the models of its simulator: trigger the connected simulator, or report the failure
+            if (!initialized)
+            {
+                initialized = true;
+                QObject::connect(
+                    &CMultiAircraftModelLoaderProvider::multiModelLoaderInstance(),
+                    &CMultiAircraftModelLoaderProvider::simulatorModelsRequested, sGui,
+                    [](const CSimulatorInfo &simulator) {
+                        IAircraftModelLoader *loader =
+                            CMultiAircraftModelLoaderProvider::multiModelLoaderInstance().loaderInstance(simulator);
+                        swift::core::context::IContextSimulator *ctx = sGui ? sGui->getIContextSimulator() : nullptr;
+                        if (!loader)
+                        {
+                            return;
+                        }
+                        if (!ctx || !ctx->isSimulatorAvailable() ||
+                            !(ctx->getSimulatorPluginInfo().getSimulatorInfo() == simulator))
+                        {
+                            loader->simulatorModelsRequestFailed(
+                                CStatusMessage(sGui, CStatusMessage::SeverityError,
+                                               u"Simulator '%1' not connected, cannot load models")
+                                << simulator.toQString());
+                            return;
+                        }
+                        if (!ctx->triggerModelLoading())
+                        {
+                            loader->simulatorModelsRequestFailed(
+                                CStatusMessage(sGui, CStatusMessage::SeverityError,
+                                               u"Simulator '%1' did not accept the model loading request")
+                                << simulator.toQString());
+                        }
+                    },
+                    Qt::QueuedConnection);
+            }
+
+            // models delivered by the simulator context (locally emitted or relayed via DBus) go to the loaders
+            swift::core::context::IContextSimulator *ctx = sGui ? sGui->getIContextSimulator() : nullptr;
+            if (!ctx || completionContext == ctx)
+            {
+                return;
+            }
+            completionContext = ctx;
+            QObject::connect(ctx, &swift::core::context::IContextSimulator::simulatorModelsLoaded,
+                             &CMultiAircraftModelLoaderProvider::multiModelLoaderInstance(),
+                             &CMultiAircraftModelLoaderProvider::onSimulatorModelsLoaded, Qt::QueuedConnection);
+        }
+    } // namespace
+
     CDbOwnModelsComponent::CDbOwnModelsComponent(QWidget *parent)
         : COverlayMessagesFrame(parent), ui(new Ui::CDbOwnModelsComponent)
     {
@@ -311,9 +368,10 @@ namespace swift::gui::components
 
     void CDbOwnModelsComponent::confirmedForcedReload(const CSimulatorInfo &simulator)
     {
-        QMessageBox msgBox(QMessageBox::Question, "Reload models from disk",
-                           QStringLiteral("Completely reload '%1' models from disk?").arg(simulator.toQString(true)),
-                           QMessageBox::Yes | QMessageBox::No, this);
+        QMessageBox msgBox(
+            QMessageBox::Question, "Reload models from disk or simulator",
+            QStringLiteral("Completely reload '%1' models from disk or simulator?").arg(simulator.toQString(true)),
+            QMessageBox::Yes | QMessageBox::No, this);
         msgBox.setDefaultButton(QMessageBox::Cancel);
         const auto reply = static_cast<QMessageBox::StandardButton>(msgBox.exec());
         if (reply != QMessageBox::Yes)
@@ -380,6 +438,13 @@ namespace swift::gui::components
         ui->tvp_OwnAircraftModels->updateContainerMaybeAsync(this->getOwnModels());
     }
 
+    void CDbOwnModelsComponent::loadInstalledModelsFromSimulator(const CSimulatorInfo &simulator)
+    {
+        // the loader requests the models from the simulator (never from cache), the outcome arrives
+        // via loadingFinished, see onModelLoaderLoadingFinished
+        this->loadInstalledModels(simulator, IAircraftModelLoader::InBackgroundNoCache);
+    }
+
     void CDbOwnModelsComponent::loadInstalledModels(const CSimulatorInfo &simulator,
                                                     IAircraftModelLoader::LoadMode mode,
                                                     const QStringList &modelDirectories)
@@ -424,6 +489,7 @@ namespace swift::gui::components
             << simulator.toQString() << IAircraftModelLoader::enumToString(mode);
         ui->tvp_OwnAircraftModels->showLoadIndicator();
         Q_ASSERT_X(sGui && sGui->getWebDataServices(), Q_FUNC_INFO, "missing web data services");
+        connectModelLoadersToSimulator();
         m_modelLoader->startLoading(
             mode, static_cast<int (*)(CAircraftModelList &, bool)>(&CDatabaseUtils::consolidateModelsWithDbData),
             modelDirectories);
@@ -581,6 +647,12 @@ namespace swift::gui::components
                                                        IAircraftModelLoader::LoadMode mode,
                                                        const QStringList &modelDirectories)
     {
+        if (simulator.isMSFS2024())
+        {
+            this->loadInstalledModelsFromSimulator(simulator);
+            return;
+        }
+
         this->loadInstalledModels(simulator, mode, modelDirectories);
     }
 

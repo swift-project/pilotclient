@@ -88,6 +88,9 @@ namespace swift::simplugin::fsxcommon
     struct DataDefinitionOwnAircraftModel
     {
         char title[256]; //!< Aircraft model string
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        char livery[256]; //!< Aircraft livery string
+#endif
     };
 
     //! Data struct of aircraft model data
@@ -100,6 +103,9 @@ namespace swift::simplugin::fsxcommon
         char atcAirlineNumber[64]; //!< airline number
         char atcFlightNumber[8]; //!< flight number (168)
         char title[256]; //!< Aircraft model string
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        char livery[256]; //!< Aircraft livery string
+#endif
     };
 
     //! Data struct of aircraft data (setable)
@@ -279,7 +285,7 @@ namespace swift::simplugin::fsxcommon
         enum DataDefiniton
         {
             DataOwnAircraft,
-            DataOwnAircraftTitle,
+            DataOwnAircraftModelInfo,
             DataRemoteAircraftLights,
             DataRemoteAircraftPartsWithoutLights,
             DataRemoteAircraftSetPosition, //!< the position which will be set
@@ -299,7 +305,7 @@ namespace swift::simplugin::fsxcommon
         enum Request
         {
             RequestOwnAircraft,
-            RequestOwnAircraftTitle,
+            RequestOwnAircraftModelInfo,
             RequestSbData, //!< SB client area / XPDR mode
             RequestMSFSTransponder, //!< MSFS XPDR mode/ident
             RequestFacility,
@@ -319,6 +325,15 @@ namespace swift::simplugin::fsxcommon
             SimObjectEndMarker //!< end marker, do NOT remove, also means invalid
         };
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        enum REQUEST_ID_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST
+        {
+            REQUEST_AIRPLANE,
+            REQUEST_HELICOPTER,
+            REQUEST_HOT_AIR,
+        };
+#endif
+
         //! Request to string
         static const QString &requestToString(Request request);
 
@@ -332,6 +347,10 @@ namespace swift::simplugin::fsxcommon
         static HRESULT initDataDefinitionsWhenConnected(const HANDLE hSimConnect,
                                                         const swift::misc::simulation::CSimulatorInfo &simInfo);
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+        //! Initialize data retrieval for SimObject model list
+        static HRESULT initSimObjectList(const HANDLE hSimConnect);
+#endif
     private:
         //! Initialize data definition for our own aircraft
         static HRESULT initOwnAircraft(const HANDLE hSimConnect);
