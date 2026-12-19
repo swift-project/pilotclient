@@ -123,6 +123,9 @@ namespace swift::gui::components
         //! Display the directories
         void displayModelDirectories(const QStringList &dirs);
 
+        //! Show or hide the directory fields, MSFS 2024 takes its models from the simulator (no directories)
+        void updateFieldVisibility(const misc::simulation::CSimulatorInfo &simulator);
+
         //! Current settings
         swift::misc::simulation::settings::CSpecializedSimulatorSettings
         getSettings(const swift::misc::simulation::CSimulatorInfo &simulator) const;

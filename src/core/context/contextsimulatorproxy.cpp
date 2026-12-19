@@ -110,6 +110,11 @@ namespace swift::core::context
         s = connection.connect(serviceName, IContextSimulator::ObjectPath(), IContextSimulator::InterfaceName(),
                                "insufficientFrameRateDetected", this, SIGNAL(insufficientFrameRateDetected(bool)));
         Q_ASSERT(s);
+        s = connection.connect(serviceName, IContextSimulator::ObjectPath(), IContextSimulator::InterfaceName(),
+                               "simulatorModelsLoaded", this,
+                               SIGNAL(simulatorModelsLoaded(swift::misc::simulation::CSimulatorInfo,
+                                                            swift::misc::simulation::CAircraftModelList)));
+        Q_ASSERT(s);
         Q_UNUSED(s)
         this->relayBaseClassSignals(serviceName, connection, IContextSimulator::ObjectPath(),
                                     IContextSimulator::InterfaceName());
@@ -159,6 +164,11 @@ namespace swift::core::context
     void CContextSimulatorProxy::setModelSetLoaderSimulator(const CSimulatorInfo &simulator)
     {
         m_dBusInterface->callDBus(QLatin1String("setModelSetLoaderSimulator"), simulator);
+    }
+
+    bool CContextSimulatorProxy::triggerModelLoading()
+    {
+        return m_dBusInterface->callDBusRet<bool>(QLatin1String("triggerModelLoading"));
     }
 
     QStringList CContextSimulatorProxy::getModelSetStrings() const

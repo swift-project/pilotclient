@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: Copyright (C) 2016 swift Project Community / Contributors
+// SPDX-FileCopyrightText: Copyright (C) 2016 swift Project Community / Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-swift-pilot-client-1
 
 #include "misc/simulation/settings/simulatorsettings.h"
@@ -748,13 +748,9 @@ namespace swift::misc::simulation::settings
         }
         case CSimulatorInfo::MSFS2024:
         {
-            static const QString msfs2024 =
-                CFileUtils::normalizeFilePathToQtStandard(CFsDirectories::msfs2024PackagesDir());
-            if (msfs2024.isEmpty())
-            {
-                return e;
-            }
-            static const QStringList md { msfs2024 };
+            // msfs2024 uses no model directories but uses the field "packages directory" for filtering modelstrings
+            // Asterix stands for everything == no filtering
+            static const QStringList md { "*" };
             return md;
         }
         case CSimulatorInfo::XPLANE:

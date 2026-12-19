@@ -124,6 +124,14 @@ namespace swift::misc::simulation
         void setModels(const CAircraftModelList &models) override;
         int updateModels(const CAircraftModelList &models) override;
 
+        //! The simulator has delivered the models requested by simulatorModelsRequested, finishes loading
+        //! \remark the models arrive via the context signals, call from the thread of the loader
+        void simulatorModelsReceived(const CAircraftModelList &models);
+
+        //! The simulator could not fulfil the models request (e.g. not connected), finishes loading with failure
+        //! \remark call from the thread of the loader
+        void simulatorModelsRequestFailed(const swift::misc::CStatusMessage &message);
+
     signals:
         //! Disk loading started
         //! \remark will only indicate loading from disk, not cache loading
@@ -144,6 +152,12 @@ namespace swift::misc::simulation
         //! \remark this can result from loading, the cache changed elsewhere or clearing data
         void cacheChanged(const CSimulatorInfo &simulator);
 
+        //! The installed models are requested from the simulator.
+        //! \remark the simulator answers via simulatorModelsReceived (its models travel as context signal), or
+        //! simulatorModelsRequestFailed. Core answers the request by triggering the simulator
+        //! (ISimulator::triggerModelLoading). The signal is simulator agnostic.
+        void simulatorModelsRequested(const CSimulatorInfo &simulator);
+
     protected:
         //! Constructor
         IAircraftModelLoader(const CSimulatorInfo &simulator, QObject *parent = nullptr);
@@ -151,6 +165,10 @@ namespace swift::misc::simulation
         //! Start the loading process from disk
         virtual void startLoadingFromDisk(LoadMode mode, const ModelConsolidationCallback &modelConsolidation,
                                           const QStringList &modelDirectories) = 0;
+
+        //! Request the models from the simulator, see simulatorModelsRequested
+        //! \remark the consolidation is applied to the models received from the simulator
+        void requestModelsFromSimulator(const ModelConsolidationCallback &modelConsolidation);
 
         //! Get model directories from settings if empty, otherwise checked and UNC path fixed
         QStringList getInitializedModelDirectories(const QStringList &modelDirectories,
@@ -178,6 +196,9 @@ namespace swift::misc::simulation
 
         //! Cache has been changed
         void onCacheChanged(const CSimulatorInfo &simulator);
+
+        std::atomic<bool> m_awaitingSimulatorModels { false }; //!< models requested from simulator, not yet received
+        ModelConsolidationCallback m_simulatorModelConsolidation; //!< consolidation for models from simulator
     };
 
     /*!

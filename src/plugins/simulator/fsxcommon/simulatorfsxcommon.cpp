@@ -407,6 +407,80 @@ namespace swift::simplugin::fsxcommon
         return ok;
     }
 
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+
+    void CSimulatorFsxCommon::cacheSimObjectAndLiveries(const SIMCONNECT_RECV_ENUMERATE_SIMOBJECT_AND_LIVERY_LIST *msg)
+    {
+        for (unsigned i = 0; i < msg->dwArraySize; ++i)
+        {
+            const SIMCONNECT_ENUMERATE_SIMOBJECT_LIVERY &element = msg->rgData[i];
+
+            const QString title = QString::fromUtf8(element.AircraftTitle).trimmed();
+            const QString livery = QString::fromUtf8(element.LiveryName).trimmed();
+
+            // key "Title Livery" (or "Title") for database search and fast lookup back to title and livery
+            m_simObjectsAndLiveriesByModelString.insert(combinedModelString(title, livery).toUpper(),
+                                                        { title, livery });
+        }
+
+        if (!m_simObjectLoadedState.m_loadStarted)
+        {
+            m_simObjectLoadedState.m_loadStarted = true;
+            CLogMessage(this).info(u"Start loading SimObjects and liverys from simulator");
+
+            const CStatusMessage m = CStatusMessage(this, CStatusMessage::SeverityInfo,
+                                                    u"Start loading SimObjects and liverys from simulator");
+        }
+
+        // Check the result set to detect the end of the transmission
+        switch (msg->dwRequestID)
+        {
+        case CSimConnectDefinitions::REQUEST_AIRPLANE:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) m_simObjectLoadedState.m_airplaneLoaded = true;
+            break;
+        case CSimConnectDefinitions::REQUEST_HELICOPTER:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) m_simObjectLoadedState.m_helicopterLoaded = true;
+            break;
+        case CSimConnectDefinitions::REQUEST_HOT_AIR:
+            if (msg->dwEntryNumber + 1 >= msg->dwOutOf) m_simObjectLoadedState.m_hotAirLoaded = true;
+            break;
+        default: break;
+        }
+
+        if (m_simObjectLoadedState.m_airplaneLoaded && m_simObjectLoadedState.m_helicopterLoaded &&
+            m_simObjectLoadedState.m_hotAirLoaded)
+        {
+            m_simObjectLoadedState.m_loadStarted = false;
+
+            CAircraftModelList models;
+            for (auto it = m_simObjectsAndLiveriesByModelString.cbegin();
+                 it != m_simObjectsAndLiveriesByModelString.cend(); ++it)
+            {
+                CAircraftModel model;
+                model.setModelString(it.key()); // "Title Livery", the same key findSimObjectAndLivery() uses
+                models.push_back(model);
+            }
+
+            emit this->simulatorModelsLoaded(CSimulatorInfo::msfs2024(), models);
+
+            size_t countmodels = m_simObjectsAndLiveriesByModelString.size();
+            CLogMessage(this).info(u"%1 SimObjects and Liveries loaded from SimConnect") << countmodels;
+        }
+    }
+
+    QString CSimulatorFsxCommon::combinedModelString(const QString &title, const QString &livery)
+    {
+        const QString t = title.trimmed();
+        const QString l = livery.trimmed();
+        return l.isEmpty() ? t : QStringLiteral("%1 %2").arg(t, l);
+    }
+
+    QPair<QString, QString> CSimulatorFsxCommon::findSimObjectAndLivery(const QString &modelString) const
+    {
+        return m_simObjectsAndLiveriesByModelString.value(modelString.trimmed());
+    }
+#endif
+
     bool CSimulatorFsxCommon::isTracingSendId() const
     {
         if (m_traceSendId)
@@ -612,11 +686,11 @@ namespace swift::simplugin::fsxcommon
                                               SIMCONNECT_PERIOD_VISUAL_FRAME),
             "Cannot request own aircraft data", Q_FUNC_INFO, "SimConnect_RequestDataOnSimObject");
 
-        hr += this->logAndTraceSendId(
-            SimConnect_RequestDataOnSimObject(m_hSimConnect, CSimConnectDefinitions::RequestOwnAircraftTitle,
-                                              CSimConnectDefinitions::DataOwnAircraftTitle, SIMCONNECT_OBJECT_ID_USER,
-                                              SIMCONNECT_PERIOD_SECOND, SIMCONNECT_DATA_REQUEST_FLAG_CHANGED),
-            "Cannot request title", Q_FUNC_INFO, "SimConnect_RequestDataOnSimObject");
+        hr += this->logAndTraceSendId(SimConnect_RequestDataOnSimObject(
+                                          m_hSimConnect, CSimConnectDefinitions::RequestOwnAircraftModelInfo,
+                                          CSimConnectDefinitions::DataOwnAircraftModelInfo, SIMCONNECT_OBJECT_ID_USER,
+                                          SIMCONNECT_PERIOD_SECOND, SIMCONNECT_DATA_REQUEST_FLAG_CHANGED),
+                                      "Cannot request title", Q_FUNC_INFO, "SimConnect_RequestDataOnSimObject");
 
         // TODO TZ use MSFS2024 FSUIPC?
         if (!this->getSimulatorPluginInfo().getSimulatorInfo().isMSFS() &&
@@ -1149,7 +1223,11 @@ namespace swift::simplugin::fsxcommon
             return;
         }
 
+#ifndef SWIFT_BUILD_MSFS2024_PLUGIN
         const QString modelString(remoteAircraftModel.title);
+#else
+        const QString modelString = combinedModelString(remoteAircraftModel.title, remoteAircraftModel.livery);
+#endif
         const CLength cg(remoteAircraftModel.cgToGroundFt, CLengthUnit::ft());
         so.setAircraftCG(cg);
         so.setAircraftModelString(modelString);
@@ -2081,19 +2159,63 @@ namespace swift::simplugin::fsxcommon
                                                    .arg(fsxPositionToString(initialPosition)));
         }
 
-        const QByteArray modelStringBa = toFsxChar(modelString);
         const QByteArray csBa = toFsxChar(callsign.toQString().left(12));
         CSimConnectObject::SimObjectType type = CSimConnectObject::AircraftNonAtc;
         HRESULT hr = S_OK;
 
         if (probe)
         {
+            const QByteArray modelStringBa = toFsxChar(modelString);
             hr = SimConnect_AICreateSimulatedObject(m_hSimConnect, modelStringBa.constData(), initialPosition,
                                                     requestId);
             type = CSimConnectObject::TerrainProbe;
         }
         else
         {
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+            // MSFS 2024 encodes model and livery as "Title Livery", resolve both via the lookup table
+            QPair<QString, QString> titleAndLivery = this->findSimObjectAndLivery(modelString);
+            if (titleAndLivery.first.isEmpty())
+            {
+                // not in the table, use the default model instead
+                const QString fallbackModelString = this->getDefaultModel().getModelString();
+                titleAndLivery = this->findSimObjectAndLivery(fallbackModelString);
+                if (titleAndLivery.first.isEmpty())
+                {
+                    titleAndLivery = { fallbackModelString, QString() };
+                }
+
+                CStatusMessage(this).warning(u"Model '%1' not found in SimObjects and liveries, using fallback '%2'")
+                    << modelString << fallbackModelString;
+            }
+
+            const QByteArray modelStringBa = toFsxChar(titleAndLivery.first);
+            const QByteArray modelLiveryBa = toFsxChar(titleAndLivery.second);
+
+            if (this->isAddingAsSimulatedObjectEnabled() && correspondingSimObject.hasCallsign() &&
+                correspondingSimObject.getAddingExceptions() > 0 &&
+                correspondingSimObject.getType() == CSimConnectObject::AircraftNonAtc)
+            {
+                CStatusMessage(this).warning(
+                    u"Model '%1' for '%2' failed %3 time(s) before, using SimConnect_AICreateSimulatedObject_EX1 now")
+                    << newRemoteAircraft.getModelString() << callsign.toQString()
+                    << correspondingSimObject.getAddingExceptions();
+
+                hr = SimConnect_AICreateSimulatedObject_EX1(m_hSimConnect, modelStringBa.constData(),
+                                                            modelLiveryBa.constData(), initialPosition, requestId);
+
+                type = CSimConnectObject::AircraftSimulatedObject;
+            }
+            else
+            {
+                hr = SimConnect_AICreateNonATCAircraft_EX1(m_hSimConnect, modelStringBa.constData(),
+                                                           modelLiveryBa.constData(), csBa.constData(), initialPosition,
+                                                           requestId);
+
+                type = CSimConnectObject::AircraftNonAtc;
+            }
+#else
+            const QByteArray modelStringBa = toFsxChar(modelString);
             if (this->isAddingAsSimulatedObjectEnabled() && correspondingSimObject.hasCallsign() &&
                 correspondingSimObject.getAddingExceptions() > 0 &&
                 correspondingSimObject.getType() == CSimConnectObject::AircraftNonAtc)
@@ -2111,8 +2233,8 @@ namespace swift::simplugin::fsxcommon
                                                        initialPosition, requestId);
                 type = CSimConnectObject::AircraftNonAtc;
             }
+#endif
         }
-
         if (!underflowStatus.isEmpty())
         {
             CStatusMessage(this).warning(u"Underflow detecion for '%1', details '%2'")
@@ -2404,6 +2526,30 @@ namespace swift::simplugin::fsxcommon
         return CSimConnectDefinitions::initDataDefinitionsWhenConnected(
             m_hSimConnect, this->getSimulatorPluginInfo().getSimulatorInfo());
     }
+
+#ifdef SWIFT_BUILD_MSFS2024_PLUGIN
+    bool CSimulatorFsxCommon::triggerModelLoading()
+    {
+        if (!this->isConnected() || !m_hSimConnect)
+        {
+            CLogMessage(this).warning(u"Cannot trigger SimConnect model loading, not connected");
+            return false;
+        }
+
+        // Reset state from any previous (completed or interrupted) enumeration
+        m_simObjectLoadedState = {};
+        m_simObjectsAndLiveriesByModelString.clear();
+
+        const HRESULT hr = CSimConnectDefinitions::initSimObjectList(m_hSimConnect);
+        if (isFailure(hr))
+        {
+            CLogMessage(this).warning(u"Triggering SimConnect model loading failed");
+            return false;
+        }
+        CLogMessage(this).info(u"Triggered SimConnect model loading");
+        return true;
+    }
+#endif
 
     HRESULT CSimulatorFsxCommon::initWhenConnected()
     {

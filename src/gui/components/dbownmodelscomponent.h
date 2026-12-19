@@ -167,7 +167,10 @@ namespace swift::gui
             //! Request own models
             void requestOwnModelsUpdate();
 
-            //! Load the models
+            //! Load the models from simulator
+            void loadInstalledModelsFromSimulator(const swift::misc::simulation::CSimulatorInfo &simulator);
+
+            //! Load the models via disk
             void loadInstalledModels(const swift::misc::simulation::CSimulatorInfo &simulator,
                                      swift::misc::simulation::IAircraftModelLoader::LoadMode mode,
                                      const QStringList &modelDirectories = {});

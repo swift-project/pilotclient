@@ -115,6 +115,13 @@ namespace swift::core::context
             logEmptyContextWarning(Q_FUNC_INFO);
         }
 
+        //! \copydoc IContextSimulator::triggerModelLoading
+        bool triggerModelLoading() override
+        {
+            logEmptyContextWarning(Q_FUNC_INFO);
+            return false;
+        }
+
         //! \copydoc IContextSimulator::getModelSetStrings
         QStringList getModelSetStrings() const override
         {

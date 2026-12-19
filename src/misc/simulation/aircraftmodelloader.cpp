@@ -12,6 +12,7 @@
 #include "misc/logmessage.h"
 #include "misc/mixin/mixincompare.h"
 #include "misc/simulation/xplane/xplaneutil.h"
+#include "misc/stringutils.h"
 
 using namespace swift::misc;
 using namespace swift::misc::simulation::data;
@@ -232,16 +233,78 @@ namespace swift::misc::simulation
         }
     }
 
-    void IAircraftModelLoader::onCacheChanged(const CSimulatorInfo &simulator)
+    void IAircraftModelLoader::requestModelsFromSimulator(const ModelConsolidationCallback &modelConsolidation)
     {
-        if (m_loadingInProgress)
+        m_simulatorModelConsolidation = modelConsolidation;
+        m_awaitingSimulatorModels = true;
+        emit this->simulatorModelsRequested(m_simulator);
+    }
+
+    void IAircraftModelLoader::simulatorModelsRequestFailed(const CStatusMessage &message)
+    {
+        if (!m_awaitingSimulatorModels)
         {
             return;
-        } // this change signal is redundant as it will be handled by onLoadingFinished
+        }
+        m_awaitingSimulatorModels = false;
+        m_simulatorModelConsolidation = {};
+        m_loadingMessages.push_back(message);
+        m_loadingMessages.freezeOrder();
+        emit this->loadingFinished(m_loadingMessages, m_simulator, LoadingFailed);
+    }
+
+    void IAircraftModelLoader::simulatorModelsReceived(const CAircraftModelList &receivedModels)
+    {
+        if (!m_awaitingSimulatorModels)
+        {
+            return;
+        }
+        m_awaitingSimulatorModels = false;
+
+        // aircraft matching the exclude patterns are filtered out
+        const QStringList excludePatterns(m_settings.getModelExcludeDirectoryPatternsOrDefault(m_simulator)); // copy
+        CAircraftModelList models;
+        for (const CAircraftModel &model : receivedModels)
+        {
+            if (!containsAny(model.getModelString(), excludePatterns, Qt::CaseInsensitive))
+            {
+                models.push_back(model);
+            }
+        }
+        const int excluded = static_cast<int>(receivedModels.size() - models.size());
+
+        if (m_simulatorModelConsolidation)
+        {
+            // consolidate with DB data
+            m_simulatorModelConsolidation(models, true);
+        }
+        m_simulatorModelConsolidation = {};
+        this->setModelsForSimulator(models, m_simulator);
+
+        if (excluded > 0)
+        {
+            m_loadingMessages.push_back(CStatusMessage(this, CStatusMessage::SeverityInfo,
+                                                       u"Excluded %1 models matching the exclude patterns")
+                                        << excluded);
+        }
+        m_loadingMessages.push_back(CStatusMessage(this, CStatusMessage::SeverityInfo,
+                                                   u"Received %1 models from simulator")
+                                    << models.size());
+        m_loadingMessages.freezeOrder();
+        emit this->loadingFinished(m_loadingMessages, m_simulator, ParsedData);
+    }
+
+    void IAircraftModelLoader::onCacheChanged(const CSimulatorInfo &simulator)
+    {
         if (!this->supportsSimulator(simulator))
         {
             return;
         } // none of my business
+
+        if (m_loadingInProgress)
+        {
+            return;
+        }
         emit this->cacheChanged(simulator);
     }
 
