@@ -403,7 +403,8 @@ namespace swift::gui::components
     void CSettingsSimulatorBasicsComponent::displayDefaultValuesAsPlaceholder(const CSimulatorInfo &simulator)
     {
         const QString simDir = this->getFileBrowserSimulatorDirectory();
-        ui->le_SimulatorDirectory->setPlaceholderText(simDir.isEmpty() ? "Simulator directory" : simDir);
+        ui->le_SimulatorDirectory->setPlaceholderText("Simulator directory");
+        ui->le_SimulatorDirectory->setText(simDir);
 
         // we take the settings and update to latest sim.directory
         CSpecializedSimulatorSettings settings = m_settings.getSpecializedSettings(simulator);
@@ -417,19 +418,13 @@ namespace swift::gui::components
         else
         {
             const QString ms = m.join("\n");
-            ui->pte_ModelDirectories->setPlaceholderText(ms);
+            ui->pte_ModelDirectories->setPlainText(ms);
         }
 
         const QStringList e = settings.getDefaultModelExcludeDirectoryPatterns();
-        if (e.isEmpty())
-        {
-            ui->pte_ExcludeDirectories->setPlaceholderText("Exclude directories");
-        }
-        else
-        {
-            const QString es = e.join("\n");
-            ui->pte_ExcludeDirectories->setPlaceholderText(es);
-        }
+        ui->pte_ExcludeDirectories->setPlaceholderText("Exclude directories");
+        const QString es = e.join("\n");
+        ui->pte_ExcludeDirectories->setPlainText(es);
     }
 
     QString CSettingsSimulatorBasicsComponent::getFileBrowserModelDirectory() const
