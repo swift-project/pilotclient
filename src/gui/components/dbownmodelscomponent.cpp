@@ -561,7 +561,6 @@ namespace swift::gui::components
         }
         else
         {
-            ui->tvp_OwnAircraftModels->clear();
             hideIndicator = true;
             CLogMessage(this).error(u"Loading of models failed, simulator '%1'") << simulator.toQString();
         }
