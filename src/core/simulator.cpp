@@ -354,6 +354,12 @@ namespace swift::core
 
     bool ISimulator::parseCommandLine(const QString &commandLine, const CIdentifier &originator)
     {
+        if (originator.isNull())
+        {
+            CLogMessage(this).warning(u"Originator identifier is null, cannot parse command line");
+            return false;
+        }
+
         if (this->isMyIdentifier(originator))
         {
             return false;
