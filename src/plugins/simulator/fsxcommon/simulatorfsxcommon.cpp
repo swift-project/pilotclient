@@ -1320,14 +1320,14 @@ namespace swift::simplugin::fsxcommon
         // we know the object has been created. But it can happen it is directly removed afterwards
         const CSimulatedAircraft verifyAircraft(simObject.getAircraft());
         const QPointer<CSimulatorFsxCommon> myself(this);
-        QTimer::singleShot(1000, this, [=] {
+        QTimer::singleShot(1000, this, [myself, verifyAircraft] {
             // verify aircraft and also triggers new add if required
             // do not do this in the event loop, so we do this deferred
-            if (!myself || this->isShuttingDownOrDisconnected())
+            if (!myself || myself->isShuttingDownOrDisconnected())
             {
                 return;
             }
-            this->verifyAddedRemoteAircraft(verifyAircraft);
+            myself->verifyAddedRemoteAircraft(verifyAircraft);
         });
         return true;
     }
