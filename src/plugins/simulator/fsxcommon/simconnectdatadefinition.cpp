@@ -248,9 +248,6 @@ namespace swift::simplugin::fsxcommon
                                              "GENERAL ENG THROTTLE LEVER POSITION:4", "percent");
 
         // Lights (other definition)
-        hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataOwnAircraftTitle, "TITLE",
-                                             nullptr, SIMCONNECT_DATATYPE_STRING256);
-
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
                                              "LIGHT STROBE", "Bool");
         hr += SimConnect_AddToDataDefinition(hSimConnect, CSimConnectDefinitions::DataRemoteAircraftLights,
