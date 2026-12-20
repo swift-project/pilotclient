@@ -242,6 +242,7 @@ namespace swift::gui::components
         ui->le_SimulatorDirectory->clear();
         ui->pte_ModelDirectories->clear();
         ui->pte_ExcludeDirectories->clear();
+        this->displayExcludeDirectoryPatterns(CSpecializedSimulatorSettings::defaultModelExcludeDirectoryPatterns(simulator));
         this->displayDefaultValuesAsPlaceholder(simulator);
 
         CLogMessage(this).info(u"Reset values for settings of %1") << simulator.toQString(true);
@@ -390,7 +391,8 @@ namespace swift::gui::components
     void CSettingsSimulatorBasicsComponent::displaySettings(const CSimulatorInfo &simulator)
     {
         this->updateFieldVisibility(simulator);
-        this->displayExcludeDirectoryPatterns(m_settings.getModelExcludeDirectoryPatternsIfNotDefault(simulator));
+        // saved patterns, or the defaults if nothing is saved; editable text, not placeholder
+        this->displayExcludeDirectoryPatterns(m_settings.getModelExcludeDirectoryPatternsOrDefault(simulator));
         this->displayModelDirectories(m_settings.getModelDirectoriesIfNotDefault(simulator));
 
         // ui->le_SimulatorDirectory->setText(m_settings.getSimulatorDirectoryIfNotDefault(simulator));
@@ -421,10 +423,6 @@ namespace swift::gui::components
             ui->pte_ModelDirectories->setPlainText(ms);
         }
 
-        const QStringList e = settings.getDefaultModelExcludeDirectoryPatterns();
-        ui->pte_ExcludeDirectories->setPlaceholderText("Exclude directories");
-        const QString es = e.join("\n");
-        ui->pte_ExcludeDirectories->setPlainText(es);
     }
 
     QString CSettingsSimulatorBasicsComponent::getFileBrowserModelDirectory() const
