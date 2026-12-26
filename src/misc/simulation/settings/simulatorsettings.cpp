@@ -86,6 +86,7 @@ namespace swift::misc::simulation::settings
         m_excludeDirectoryPatterns = excludeDirectories;
         m_excludeDirectoryPatterns.removeAll({});
         m_excludeDirectoryPatterns.removeDuplicates();
+        m_excludeDirectoryPatternsSet = true; // an empty list is a valid user choice, not "use defaults"
     }
 
     const QStringList &CSimulatorSettings::getModelExcludeDirectoryPatterns() const
@@ -137,6 +138,7 @@ namespace swift::misc::simulation::settings
     void CSimulatorSettings::resetPaths()
     {
         m_excludeDirectoryPatterns.clear();
+        m_excludeDirectoryPatternsSet = false;
         m_modelDirectories.clear();
         m_simulatorDirectory.clear();
     }
@@ -184,7 +186,7 @@ namespace swift::misc::simulation::settings
         case IndexModelDirectories: this->setModelDirectories(variant.toStringList()); break;
         case IndexComIntegration: this->setComIntegrated(variant.toBool()); break;
         case IndexRecordOwnAircraftGnd: this->setRecordOwnAircraftGnd(variant.toBool()); break;
-        case IndexModelExcludeDirectoryPatterns: m_excludeDirectoryPatterns = variant.value<QStringList>(); break;
+        case IndexModelExcludeDirectoryPatterns: this->setModelExcludeDirectories(variant.value<QStringList>()); break;
         case IndexCGSource: m_cgSource = variant.toInt(); break;
         case IndexRecordOwnAircraftGndRadius:
             m_recordedGndRadius.setPropertyByIndex(index.copyFrontRemoved(), variant);

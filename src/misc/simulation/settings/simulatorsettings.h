@@ -93,8 +93,11 @@ namespace swift::misc::simulation::settings
         //! Model exclude directoy patterns
         const QStringList &getModelExcludeDirectoryPatterns() const;
 
-        //! Having model exclude directoy patterns?
-        bool hasModelExcludeDirectoryPatterns() const { return !this->getModelExcludeDirectoryPatterns().isEmpty(); }
+        //! Having model exclude directoy patterns (own list, possibly empty, as opposed to the defaults)?
+        bool hasModelExcludeDirectoryPatterns() const
+        {
+            return m_excludeDirectoryPatternsSet || !this->getModelExcludeDirectoryPatterns().isEmpty();
+        }
 
         //! COM unit integration
         bool isComIntegrated() const { return m_comIntegration; }
@@ -139,6 +142,7 @@ namespace swift::misc::simulation::settings
         QString m_simulatorDirectory; //!< Simulator directory
         QStringList m_modelDirectories; //!< Model directory
         QStringList m_excludeDirectoryPatterns; //!< Exclude model directory
+        bool m_excludeDirectoryPatternsSet = false; //!< Exclude patterns explicitly set, even if empty
         bool m_comIntegration = false; //!< COM integration
         bool m_recordGnd = false; //!< Record GND values (of own aircraft)
         int m_cgSource = static_cast<int>(CGFromSimulatorFirst); //!< CG source
@@ -149,6 +153,7 @@ namespace swift::misc::simulation::settings
             SWIFT_METAMEMBER(simulatorDirectory),
             SWIFT_METAMEMBER(modelDirectories),
             SWIFT_METAMEMBER(excludeDirectoryPatterns),
+            SWIFT_METAMEMBER(excludeDirectoryPatternsSet),
             SWIFT_METAMEMBER(comIntegration),
             SWIFT_METAMEMBER(cgSource),
             SWIFT_METAMEMBER(recordGnd),
