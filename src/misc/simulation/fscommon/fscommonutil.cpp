@@ -263,7 +263,6 @@ namespace swift::misc::simulation::fscommon
                                                      stopAtFailedFiles, stopped);
     }
 
-
     CStatusMessageList
     CFsCommonUtil::validateSimObjectsPath(const QSet<QString> &simObjectDirs, const CAircraftModelList &models,
                                           CAircraftModelList &validModels, CAircraftModelList &invalidModels,

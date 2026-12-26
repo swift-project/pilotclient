@@ -283,13 +283,12 @@ namespace swift::misc::simulation
 
         if (excluded > 0)
         {
-            m_loadingMessages.push_back(CStatusMessage(this, CStatusMessage::SeverityInfo,
-                                                       u"Excluded %1 models matching the exclude patterns")
-                                        << excluded);
+            m_loadingMessages.push_back(
+                CStatusMessage(this, CStatusMessage::SeverityInfo, u"Excluded %1 models matching the exclude patterns")
+                << excluded);
         }
-        m_loadingMessages.push_back(CStatusMessage(this, CStatusMessage::SeverityInfo,
-                                                   u"Received %1 models from simulator")
-                                    << models.size());
+        m_loadingMessages.push_back(
+            CStatusMessage(this, CStatusMessage::SeverityInfo, u"Received %1 models from simulator") << models.size());
         m_loadingMessages.freezeOrder();
         emit this->loadingFinished(m_loadingMessages, m_simulator, ParsedData);
     }

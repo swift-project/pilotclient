@@ -67,7 +67,6 @@ namespace swift::misc::simulation::fscommon
                                                              bool ignoreEmptyFileNames, int stopAtFailedFiles,
                                                              std::atomic_bool &wasStopped, const QString &simulatorDir);
 
-
     private:
         //! Validate if known SimObjects path are used
         //! \remark only for P3D/FSX

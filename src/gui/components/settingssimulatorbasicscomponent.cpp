@@ -242,7 +242,8 @@ namespace swift::gui::components
         ui->le_SimulatorDirectory->clear();
         ui->pte_ModelDirectories->clear();
         ui->pte_ExcludeDirectories->clear();
-        this->displayExcludeDirectoryPatterns(CSpecializedSimulatorSettings::defaultModelExcludeDirectoryPatterns(simulator));
+        this->displayExcludeDirectoryPatterns(
+            CSpecializedSimulatorSettings::defaultModelExcludeDirectoryPatterns(simulator));
         this->displayDefaultValuesAsPlaceholder(simulator);
 
         CLogMessage(this).info(u"Reset values for settings of %1") << simulator.toQString(true);
@@ -375,8 +376,8 @@ namespace swift::gui::components
         const bool directories = !simulator.isMSFS2024();
 
         // MSFS 2024 matches the patterns against the aircraft, not against directories
-        ui->lbl_ExcludeDirectories->setText(directories ? QStringLiteral("Exclude directory patterns:")
-                                                        : QStringLiteral("Exclude patterns:"));
+        ui->lbl_ExcludeDirectories->setText(directories ? QStringLiteral("Exclude directory patterns:") :
+                                                          QStringLiteral("Exclude patterns:"));
         ui->lbl_SimulatorDirectory->setVisible(directories);
         ui->le_SimulatorDirectory->setVisible(directories);
         ui->pb_SimulatorFileDialog->setVisible(directories);
@@ -422,7 +423,6 @@ namespace swift::gui::components
             const QString ms = m.join("\n");
             ui->pte_ModelDirectories->setPlainText(ms);
         }
-
     }
 
     QString CSettingsSimulatorBasicsComponent::getFileBrowserModelDirectory() const
