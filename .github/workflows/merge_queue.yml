@@ -103,7 +103,7 @@ jobs:
       - name: Install dependencies
         if: ${{ steps.check_need_clang_tidy.outputs.should_run_clang_tidy == 'true' }}
         run: |
-          sudo apt-get -y install dbus-x11 libglu1-mesa-dev libpulse-dev libdbus-1-dev ninja-build
+          sudo apt-get -y install dbus-x11 libglu1-mesa-dev libpulse-dev libdbus-1-dev ninja-build libva2 libva-drm2
           pip3 install requests conan==2.29.1
       - name: Checkout externals
         if: ${{ steps.check_need_clang_tidy.outputs.should_run_clang_tidy == 'true' }}
@@ -202,7 +202,7 @@ jobs:
           BITROCK_LICENSE: ${{ secrets.BITROCK_LICENSE }}
       - name: Install dependencies
         run: |
-          sudo apt-get -y install dbus-x11 libglu1-mesa-dev libpulse-dev libdbus-1-dev ninja-build
+          sudo apt-get -y install dbus-x11 libglu1-mesa-dev libpulse-dev libdbus-1-dev ninja-build libva2 libva-drm2
           pip3 install requests conan==2.29.1
           cargo binstall sccache
       - name: Start sccache
