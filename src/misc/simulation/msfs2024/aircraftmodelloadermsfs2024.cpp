@@ -17,9 +17,9 @@ namespace swift::misc::simulation::msfs2024
 
     bool CAircraftModelLoaderMsfs2024::isLoadingFinished() const { return !this->isLoadingInProgress(); }
 
-    void CAircraftModelLoaderMsfs2024::startLoadingFromDisk(IAircraftModelLoader::LoadMode mode,
-                                                            const IAircraftModelLoader::ModelConsolidationCallback &modelConsolidation,
-                                                            const QStringList &modelDirectories)
+    void CAircraftModelLoaderMsfs2024::startLoadingFromDisk(
+        IAircraftModelLoader::LoadMode mode, const IAircraftModelLoader::ModelConsolidationCallback &modelConsolidation,
+        const QStringList &modelDirectories)
     {
         Q_UNUSED(modelDirectories)
         emit this->diskLoadingStarted(m_simulator, mode);
