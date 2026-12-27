@@ -5,6 +5,7 @@
 //! \file
 //! \ingroup testmisc
 
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QTest>
 
@@ -26,6 +27,9 @@ namespace MiscTest
     private slots:
         //! Test ground flag
         void groundFlag();
+
+        //! Test that full and incremental ACCONFIG JSON is strict JSON with real booleans
+        void strictJsonStrings();
 
     private:
         //! Test parts
@@ -71,6 +75,51 @@ namespace MiscTest
 
         // const QString json1 = stringFromJsonObject(deltaJson12);
         // const QString json2 = stringFromJsonObject(deltaJson21);
+    }
+
+    void CTestAircraftParts::strictJsonStrings()
+    {
+        const CAircraftParts ap1 = this->testParts1();
+
+        // full JSON: must parse as strict JSON, flag must be a real boolean
+        const QString fullString = QJsonDocument(ap1.toFullJson()).toJson(QJsonDocument::Compact);
+        QJsonParseError fullError;
+        const QJsonDocument fullDoc = QJsonDocument::fromJson(fullString.toUtf8(), &fullError);
+        QCOMPARE(fullError.error, QJsonParseError::NoError);
+        QVERIFY(fullDoc.isObject());
+        const QJsonValue fullFlag = fullDoc.object().value(CAircraftParts::attributeNameIsFullJson());
+        QVERIFY2(fullFlag.isBool(), "is_full_data must be a boolean");
+        QVERIFY2(fullFlag.toBool(), "full JSON must set is_full_data to true");
+
+        // booleans are literal true/false, never 0/1
+        QVERIFY(fullString.contains("\"on_ground\":true"));
+        QVERIFY(fullString.contains("\"gear_down\":true"));
+        QVERIFY(fullString.contains("\"spoilers_out\":false"));
+        QVERIFY(fullString.contains("\"landing_on\":true"));
+        QVERIFY(!fullString.contains("\"on_ground\":0"));
+        QVERIFY(!fullString.contains("\"on_ground\":1"));
+        QVERIFY(!fullString.contains("\"gear_down\":0"));
+        QVERIFY(!fullString.contains("\"gear_down\":1"));
+
+        // incremental JSON: a changed value shows up as a literal boolean, is_full_data is false
+        CAircraftParts ap2(ap1);
+        ap2.setOnGround(false);
+        const QJsonObject delta = getIncrementalObject(ap1.toJson(), ap2.toJson());
+        const QString deltaString = QJsonDocument(delta).toJson(QJsonDocument::Compact);
+        QJsonParseError deltaError;
+        const QJsonDocument deltaDoc = QJsonDocument::fromJson(deltaString.toUtf8(), &deltaError);
+        QCOMPARE(deltaError.error, QJsonParseError::NoError);
+        QCOMPARE(deltaString, QStringLiteral("{\"on_ground\":false}"));
+        QVERIFY(deltaDoc.object().value("on_ground").isBool());
+
+        const QString incString = QJsonDocument(ap2.toIncrementalJson()).toJson(QJsonDocument::Compact);
+        QJsonParseError incError;
+        const QJsonDocument incDoc = QJsonDocument::fromJson(incString.toUtf8(), &incError);
+        QCOMPARE(incError.error, QJsonParseError::NoError);
+        const QJsonValue incFlag = incDoc.object().value(CAircraftParts::attributeNameIsFullJson());
+        QVERIFY2(incFlag.isBool(), "is_full_data must be a boolean");
+        QVERIFY2(!incFlag.toBool(), "incremental JSON must set is_full_data to false");
+        QVERIFY(incString.contains("\"on_ground\":false"));
     }
 
     CAircraftParts CTestAircraftParts::testParts1() const
