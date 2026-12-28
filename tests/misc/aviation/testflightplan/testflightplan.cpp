@@ -34,6 +34,9 @@ namespace MiscTest
 
         //! Import flightplan from vpilot vfp format
         void importVpilotFlightplan();
+
+        //! Import flightplan from SimBrief XML format
+        void importSimBriefFlightplan();
     };
 
     void CTestFlightPlan::flightPlanRemarks()
@@ -136,6 +139,28 @@ namespace MiscTest
 
         // Should not read aircraft type from vfp
         QCOMPARE_EQ(fp.getAircraftInfo().getAircraftIcao().getAircraftType(), "");
+    }
+
+    void CTestFlightPlan::importSimBriefFlightplan()
+    {
+        // ATC callsign is preferred over airline + flight number, type and equipment are both read
+        CFlightPlan fp = CFlightPlan::fromSimBriefFormat(
+            QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?><OFP>"
+                           "<general><icao_airline>BER</icao_airline><flight_number>123</flight_number></general>"
+                           "<aircraft><icaocode>A321</icaocode><equip>M-SDFGRWY/S</equip></aircraft>"
+                           "<atc><callsign>BER25A</callsign></atc></OFP>"));
+        QCOMPARE_EQ(fp.getCallsign().asString(), "BER25A");
+        QCOMPARE_EQ(fp.getAircraftInfo().getAircraftIcao().getDesignator(), "A321");
+        QCOMPARE_EQ(fp.getAircraftInfo().getComNavEquipment().toQString(), CComNavEquipment("SDFGRWY").toQString());
+        QCOMPARE_EQ(fp.getAircraftInfo().getSsrEquipment().toQString(), CSsrEquipment("S").toQString());
+
+        // No ATC callsign and no equipment, alternative tag for aircraft type
+        fp = CFlightPlan::fromSimBriefFormat(
+            QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?><OFP>"
+                           "<general><icao_airline>CFG</icao_airline><flight_number>257</flight_number></general>"
+                           "<aircraft><icao_code>B753</icao_code></aircraft></OFP>"));
+        QCOMPARE_EQ(fp.getCallsign().asString(), "CFG257");
+        QCOMPARE_EQ(fp.getAircraftInfo().getAircraftIcao().getDesignator(), "B753");
     }
 } // namespace MiscTest
 

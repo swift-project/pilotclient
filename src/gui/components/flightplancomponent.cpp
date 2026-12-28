@@ -1118,7 +1118,9 @@ namespace swift::gui::components
                 const QString currentVoiceCapability = ui->cb_VoiceCapabilities->currentText();
                 fp.setVoiceCapabilities(CFlightPlanRemarks::textToVoiceCapabilitiesRemarks(currentVoiceCapability));
 
+                this->clearOverlayMessages(); // no outdated messages from a previous download
                 this->fillWithFlightPlanData(fp);
+                this->checkSimBriefAgainstLoginData(fp);
             }
         } // no error
         else
@@ -1126,6 +1128,49 @@ namespace swift::gui::components
             // network error, try next URL
             nwReply->abort();
         }
+    }
+
+    void CFlightPlanComponent::checkSimBriefAgainstLoginData(const CFlightPlan &simBriefPlan)
+    {
+        if (!sGui || sGui->isShuttingDown() || !sGui->getIContextNetwork() || !sGui->getIContextOwnAircraft())
+        {
+            return;
+        }
+
+        // callsign and aircraft type are only fixed once connected, observers have no own flight to compare with
+        if (!sGui->getIContextNetwork()->isConnected() || sGui->getIContextNetwork()->getLoginMode().isObserver())
+        {
+            return;
+        }
+
+        const CSimulatedAircraft ownAircraft = sGui->getIContextOwnAircraft()->getOwnAircraft();
+        CStatusMessageList messages;
+
+        const QString simBriefCallsign = simBriefPlan.getCallsign().asString();
+        const QString loginCallsign = ownAircraft.getCallsignAsString();
+        if (!simBriefCallsign.isEmpty() && !loginCallsign.isEmpty() && simBriefCallsign != loginCallsign)
+        {
+            messages.push_back(
+                CStatusMessage(this).validationWarning(u"SimBrief callsign '%1' does not match login callsign '%2'")
+                << simBriefCallsign << loginCallsign);
+        }
+
+        const QString simBriefType = simBriefPlan.getAircraftInfo().getAircraftIcao().getDesignator();
+        const QString loginType = ownAircraft.getAircraftIcaoCodeDesignator();
+        if (!simBriefType.isEmpty() && !loginType.isEmpty() &&
+            simBriefType.compare(loginType, Qt::CaseInsensitive) != 0)
+        {
+            messages.push_back(CStatusMessage(this).validationWarning(
+                                   u"SimBrief aircraft type '%1' does not match login aircraft type '%2'")
+                               << simBriefType << loginType);
+        }
+
+        if (messages.isEmpty())
+        {
+            return;
+        }
+        CLogMessage::preformatted(messages);
+        this->showOverlayMessages(messages, true);
     }
 
     void CFlightPlanComponent::setupNavComContextMenu()
