@@ -10,7 +10,7 @@
 #include "sound/codecs/opusencoder.h"
 #include "sound/sampleprovider/bufferedwaveprovider.h"
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 #    include "misc/macos/microphoneaccess.h"
 #endif
 
@@ -152,7 +152,7 @@ namespace swift::core::afv::audio
         uint m_audioSequenceCounter = 0;
         CAudioInputBuffer *m_audioInputBuffer = nullptr;
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
         swift::misc::CMacOSMicrophoneAccess m_micAccess;
         void initMicrophoneMacOS();
 #endif

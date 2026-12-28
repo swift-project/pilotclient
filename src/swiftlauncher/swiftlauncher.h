@@ -17,7 +17,7 @@
 #include "misc/loghistory.h"
 #include "misc/simulation/data/modelcaches.h"
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 #    include "misc/macos/microphoneaccess.h"
 #endif
 
@@ -102,7 +102,7 @@ private:
     QScopedPointer<swift::gui::components::CTextEditDialog> m_textEditDialog;
     swift::misc::CData<swift::core::data::TLauncherSetup> m_setup { this }; //!< setup, i.e. last user selection
     swift::misc::CLogHistoryReplica m_logHistory { this }; //!< for the overlay
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     swift::misc::CMacOSMicrophoneAccess m_micAccess;
 #endif
 

@@ -686,7 +686,7 @@ void CSwiftLauncher::requestMacMicrophoneAccess()
 {
     // needed to be able to start core/GUI which need MIC access
     // https://discordapp.com/channels/539048679160676382/567983892791951374/634806582013591603
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     const CMacOSMicrophoneAccess::AuthorizationStatus status = m_micAccess.getAuthorizationStatus();
     if (status == CMacOSMicrophoneAccess::Authorized)
     {
