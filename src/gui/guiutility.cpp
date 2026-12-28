@@ -184,7 +184,7 @@ namespace swift::gui
     {
 #ifdef Q_OS_WINDOWS
         return Private::windowsGetDesktopResolution();
-#elif defined(Q_OS_MAC)
+#elif defined(Q_OS_MACOS)
         return {};
 #elif defined(Q_OS_LINUX)
         return {};

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-swift-pilot-client-1
 
 #include "microphoneaccess.h"
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
 #import <AVFoundation/AVFoundation.h>
 #endif
 
@@ -14,7 +14,7 @@ namespace swift::misc
 
     void CMacOSMicrophoneAccess::requestAccess()
     {
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
         if (@available(macOS 10.14, *))
         {
             NSString *mediaType = AVMediaTypeAudio;
@@ -32,7 +32,7 @@ namespace swift::misc
 
     CMacOSMicrophoneAccess::AuthorizationStatus CMacOSMicrophoneAccess::getAuthorizationStatus()
     {
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
         if (@available(macOS 10.14, *))
         {
             NSString *mediaType = AVMediaTypeAudio;

@@ -134,14 +134,14 @@ namespace swift::core::afv::audio
         const QString format = toQString(m_inputFormat);
         CLogMessage(this).info(u"Starting: '%1' with: %2") << selectedDevice.description() << format;
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
         this->initMicrophoneMacOS();
 #else
         this->initMicrophone();
 #endif
     }
 
-#ifdef Q_OS_MAC
+#ifdef Q_OS_MACOS
     void CInput::initMicrophoneMacOS()
     {
         CMacOSMicrophoneAccess::AuthorizationStatus status = m_micAccess.getAuthorizationStatus();
