@@ -272,6 +272,10 @@ namespace swift::gui::components
         //! Response from SimBrief
         void handleSimBriefResponse(QNetworkReply *nwReplyPtr);
 
+        //! Warn if callsign or aircraft type of the SimBrief flight plan do not match the login data
+        //! \remark only checked when connected as pilot, as callsign and aircraft type are not fixed before
+        void checkSimBriefAgainstLoginData(const swift::misc::aviation::CFlightPlan &simBriefPlan);
+
         //! Setup NAV/COM context menu
         void setupNavComContextMenu();
 

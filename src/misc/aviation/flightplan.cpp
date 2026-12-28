@@ -553,6 +553,17 @@ namespace swift::misc::aviation
             }
         }
 
+        // The ATC callsign is the one actually filed, it can differ from airline + flight number (e.g. DLH4AB)
+        const QDomNodeList atcList = doc.elementsByTagName("atc");
+        if (!atcList.isEmpty())
+        {
+            const QString atcCallsign = atcList.at(0).firstChildElement("callsign").text().trimmed();
+            if (!atcCallsign.isEmpty())
+            {
+                fp.setCallsign(CCallsign(atcCallsign, CCallsign::Aircraft));
+            }
+        }
+
         const QDomNodeList timeList = doc.elementsByTagName("times");
         if (!timeList.isEmpty())
         {
@@ -584,6 +595,18 @@ namespace swift::misc::aviation
         if (!aircraftList.isEmpty())
         {
             const QDomNode aircraft = aircraftList.at(0);
+
+            // Only used to compare with the own aircraft, the flight plan itself uses the type from the simulator
+            QString aircraftType = aircraft.firstChildElement("icaocode").text().trimmed();
+            if (aircraftType.isEmpty())
+            {
+                aircraftType = aircraft.firstChildElement("icao_code").text().trimmed();
+            }
+            const CAircraftIcaoCode aircraftIcao(aircraftType);
+            const CFlightPlanAircraftInfo defaultInfo = fp.getAircraftInfo();
+            fp.setAircraftInfo(CFlightPlanAircraftInfo(aircraftIcao, defaultInfo.getComNavEquipment(),
+                                                       defaultInfo.getSsrEquipment(), defaultInfo.getWtc()));
+
             const QString equipment = aircraft.firstChildElement("equip").text();
             // H-SDE2E3GHIJ1J3J4J5LM1ORWXY/LB1D1
             const int b = equipment.indexOf('-');
@@ -591,8 +614,6 @@ namespace swift::misc::aviation
 
             if (e > b && e >= 0 && b >= 0 && equipment.size() > e)
             {
-                // Do not read aircraft ICAO code as this is read/overwritten from the simulator
-
                 const QChar wtcChar = equipment.mid(0, 1).at(0);
                 const CWakeTurbulenceCategory wtc(wtcChar);
 
@@ -602,8 +623,7 @@ namespace swift::misc::aviation
                 const QString ssrEquipmentString = equipment.mid(e + 1);
                 const CSsrEquipment ssrEquipment(ssrEquipmentString);
 
-                const CFlightPlanAircraftInfo info(fp.getAircraftInfo().getAircraftIcao(), comNavEquipment,
-                                                   ssrEquipment, wtc);
+                const CFlightPlanAircraftInfo info(aircraftIcao, comNavEquipment, ssrEquipment, wtc);
                 fp.setAircraftInfo(info);
             }
 
