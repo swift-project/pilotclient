@@ -280,8 +280,8 @@ https://swift-project.org/</text>
     <enableTimestamp>1</enableTimestamp>
     <osxApplicationBundleIcon>../images/swiftinstaller.icns</osxApplicationBundleIcon>
     <osxApplicationBundleIdentifier>org.swift-project.macinstaller</osxApplicationBundleIdentifier>
-    <!-- Create 64bit installers -->
-    <osxPlatforms>osx-x86_64</osxPlatforms>
+    <!-- Create 64bit installers (Apple Silicon only) -->
+    <osxPlatforms>osx-arm64</osxPlatforms>
     <osxUninstallerApplicationBundleIcon>../images/swiftinstaller.icns</osxUninstallerApplicationBundleIcon>
     <outputDirectory>.</outputDirectory>
     <productDisplayIcon>${installdir}/share/icons/swiftinstaller.ico</productDisplayIcon>
