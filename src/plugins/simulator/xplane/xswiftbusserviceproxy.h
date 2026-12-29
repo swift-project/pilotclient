@@ -208,7 +208,8 @@ namespace swift::simplugin::xplane
         //! @}
 
         //! @{
-        //! \copydoc XSwiftBus::CService::getFrameStats
+        //! \brief Frames-per-second, averaged over the last 500 frame
+        //! \see XSwiftBus::CService::getFrameStats
         void getFrameStats(double *o_averageFps, double *o_simTimeRatio, double *o_trackMilesShort,
                            double *o_minutesLate) const;
         void getFrameStatsAsync(double *o_averageFps, double *o_simTimeRatio, double *o_trackMilesShort,

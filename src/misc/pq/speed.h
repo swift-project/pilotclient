@@ -25,7 +25,7 @@ namespace swift::misc::physical_quantities
         //! Init by double value
         CSpeed(double value, const CSpeedUnit &unit) : CPhysicalQuantity(value, unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CSpeed(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 

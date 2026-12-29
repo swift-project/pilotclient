@@ -26,10 +26,10 @@ namespace swift::gui::views
         //! \name QStyledItemDelegate overrides
         //! @{
 
-        //! \copydoc QStyledItemDelegate::paint
+        //! \reimplemented
         void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
-        //! \copydoc QStyledItemDelegate::sizeHint
+        //! \reimplemented
         QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
         //! @}
 

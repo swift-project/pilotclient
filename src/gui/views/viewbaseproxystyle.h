@@ -27,7 +27,7 @@ namespace swift::gui::views
         //! \name Proxy style overrides
         //! @{
 
-        //! \copydoc QProxyStyle::drawPrimitive
+        //! \reimplemented
         void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter,
                            const QWidget *widget) const override;
         //! @}

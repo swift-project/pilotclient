@@ -18,6 +18,12 @@
 #include "misc/simulation/matchingscriptmisc.h"
 #include "misc/simulation/matchingstatistics.h"
 
+/*!
+ * \defgroup reverselookup Reverse lookup
+ * Reverse lookup of aircraft models from network data (e.g. ICAO codes, flight plan
+ * data) to models in the database, including the matching scripts and their messages.
+ */
+
 namespace swift::misc
 {
     class CLogCategoryList;

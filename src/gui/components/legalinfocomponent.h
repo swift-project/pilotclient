@@ -64,7 +64,7 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CLegalInfoComponent *config) { m_legalInfo = config; }
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

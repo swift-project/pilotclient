@@ -73,10 +73,10 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CCopyModelsFromOtherSwiftVersionsComponent *config) { m_copyModels = config; }
 
-        //! \copydoc QWizardPage::initializePage
+        //! \reimplemented
         void initializePage() override;
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

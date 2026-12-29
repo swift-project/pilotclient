@@ -37,10 +37,10 @@ namespace swift::gui
         //! Set the allowed characters as 0-9 and A-Z
         void setAllowedCharacters09AZ();
 
-        //! \copydoc QValidator::validate
+        //! \reimplemented
         State validate(QString &input, int &pos) const override;
 
-        //! \copydoc QValidator::fixup
+        //! \reimplemented
         void fixup(QString &input) const override;
 
     private:

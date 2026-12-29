@@ -34,7 +34,7 @@ namespace swift::gui::components
         ~CInternalsComponent() override;
 
     protected:
-        //! \copydoc QWidget::showEvent
+        //! \reimplemented
         void showEvent(QShowEvent *event) override;
 
     private:

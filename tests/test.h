@@ -4,6 +4,11 @@
 #ifndef SWIFT_MISCTEST_TEST_H
 #define SWIFT_MISCTEST_TEST_H
 
+/*!
+ * \defgroup tests Unit Tests
+ * Parent group for the unit tests of the individual swift modules.
+ */
+
 //! \cond PRIVATE_TESTS
 //! \file
 //! \ingroup testmisc

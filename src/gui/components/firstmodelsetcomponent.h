@@ -98,7 +98,7 @@ namespace swift::gui::components
         //! Set config
         void setFirstModelSet(CFirstModelSetComponent *firstModelSet) { m_firstModelSet = firstModelSet; }
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

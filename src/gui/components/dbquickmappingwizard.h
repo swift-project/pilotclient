@@ -55,14 +55,14 @@ namespace swift::gui::components
         //! Clear wizard
         void clear();
 
-        //! \copydoc QWizard::validateCurrentPage
+        //! \reimplemented
         virtual bool validateCurrentPage() override;
 
         //! Log categories
         static const QStringList &getLogCategories();
 
     protected:
-        //! \copydoc QWizard::keyPressEvent
+        //! \reimplemented
         virtual void keyPressEvent(QKeyEvent *event) override;
 
     private:

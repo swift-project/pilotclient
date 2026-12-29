@@ -24,7 +24,7 @@ namespace swift::misc::physical_quantities
         //! Init by double value
         CTemperature(double value, const CTemperatureUnit &unit) : CPhysicalQuantity(value, unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CTemperature(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 

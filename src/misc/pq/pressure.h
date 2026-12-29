@@ -23,7 +23,7 @@ namespace swift::misc::physical_quantities
         //! Init by double value
         CPressure(double value, const CPressureUnit &unit) : CPhysicalQuantity(value, unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CPressure(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 } // namespace swift::misc::physical_quantities

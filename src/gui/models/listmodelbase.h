@@ -46,26 +46,26 @@ namespace swift::gui::models
         //! \name Functions from QStandardItemModel
         //! @{
 
-        //! \copydoc QStandardItemModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
 
-        //! \copydoc QStandardItemModel::setData
+        //! \reimplemented
         bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) final;
 
-        //! \copydoc QStandardItemModel::mimeData
+        //! \reimplemented
         QMimeData *mimeData(const QModelIndexList &indexes) const final;
 
-        //! \copydoc QStandardItemModel::sort
+        //! \reimplemented
         void sort(int column, Qt::SortOrder order) final;
 
-        //! \copydoc QStandardItemModel::rowCount
+        //! \reimplemented
         int rowCount(const QModelIndex &parentIndex = QModelIndex()) const final;
 
-        //! \copydoc QStandardItemModel::canDropMimeData
+        //! \reimplemented
         bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column,
                              const QModelIndex &parent) const final;
 
-        //! \copydoc QStandardItemModel::dropMimeData
+        //! \reimplemented
         bool dropMimeData(const QMimeData *mimeData, Qt::DropAction action, int row, int column,
                           const QModelIndex &parent) final;
         //! @}

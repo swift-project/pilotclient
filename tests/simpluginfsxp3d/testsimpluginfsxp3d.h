@@ -6,7 +6,7 @@
 
 //! \cond PRIVATE_TESTS
 //! \file
-//! \ingroup testsimplugin
+//! \ingroup testpluginsfsxp3d
 
 #include <QObject>
 

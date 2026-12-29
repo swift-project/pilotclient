@@ -16,7 +16,7 @@ namespace swift::gui
         Q_OBJECT
 
     public:
-        //! \copydoc QObject::QObject
+        //! \see QObject::QObject
         using QObject::QObject;
 
     protected:

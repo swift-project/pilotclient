@@ -138,7 +138,7 @@ namespace swift::gui
             void jsonModelsForSimulatorLoaded(const swift::misc::simulation::CSimulatorInfo &simulator);
 
         protected:
-            //! \copydoc QTableView::dropEvent
+            //! \reimplemented
             //! \sa swift::gui::models::CListModelBase::dropMimeData
             void dropEvent(QDropEvent *event) override;
 

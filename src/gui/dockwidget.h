@@ -197,19 +197,19 @@ namespace swift::gui
         //! Set the on top flag
         void setAlwaysOnTopFlag(bool onTop);
 
-        //! \copydoc QWidget::closeEvent
+        //! \reimplemented
         void closeEvent(QCloseEvent *event) override;
 
-        //! \copydoc QWidget::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
-        //! \copydoc QWidget::mouseMoveEvent
+        //! \reimplemented
         void mouseMoveEvent(QMouseEvent *event) override;
 
-        //! \copydoc QWidget::mouseMoveEvent
+        //! \reimplemented
         void keyPressEvent(QKeyEvent *event) override;
 
-        //! \copydoc QWidget::mousePressEvent
+        //! \reimplemented
         void mousePressEvent(QMouseEvent *event) override;
 
         //! Contribute to menu

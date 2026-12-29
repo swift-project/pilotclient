@@ -68,10 +68,10 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CConfigSimulatorComponent *config) { m_config = config; }
 
-        //! \copydoc QWizardPage::initializePage
+        //! \reimplemented
         void initializePage() override;
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

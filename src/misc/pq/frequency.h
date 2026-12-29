@@ -26,7 +26,7 @@ namespace swift::misc::physical_quantities
         //! Init by int value converted to double
         CFrequency(int value, const CFrequencyUnit &unit) : CFrequency(double(value), unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CFrequency(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 } // namespace swift::misc::physical_quantities

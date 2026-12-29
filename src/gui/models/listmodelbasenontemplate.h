@@ -45,28 +45,28 @@ namespace swift::gui::models
 
         //! \name Functions from QStandardItemModel
         //! @{
-        //! \copydoc QStandardItemModel::columnCount
+        //! \reimplemented
         int columnCount(const QModelIndex &modelIndex = QModelIndex()) const final;
 
-        //! \copydoc QStandardItemModel::headerData
+        //! \reimplemented
         QVariant headerData(int section, Qt::Orientation orientation, int role) const final;
 
-        //! \copydoc QStandardItemModel::index
+        //! \reimplemented
         QModelIndex index(int row, int column, const QModelIndex &parent = QModelIndex()) const final;
 
-        //! \copydoc QStandardItemModel::parent
+        //! \reimplemented
         QModelIndex parent(const QModelIndex &child) const final;
 
-        //! \copydoc QStandardItemModel::flags
+        //! \reimplemented
         Qt::ItemFlags flags(const QModelIndex &index) const final;
 
-        //! \copydoc QStandardItemModel::supportedDragActions
+        //! \reimplemented
         Qt::DropActions supportedDragActions() const final;
 
-        //! \copydoc QStandardItemModel::supportedDropActions
+        //! \reimplemented
         Qt::DropActions supportedDropActions() const final;
 
-        //! \copydoc QStandardItemModel::mimeTypes
+        //! \reimplemented
         QStringList mimeTypes() const final;
         //! @}
 

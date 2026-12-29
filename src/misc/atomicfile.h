@@ -27,17 +27,17 @@ namespace swift::misc
         Q_OBJECT
 
     public:
-        //! \copydoc QFile::QFile(const QString &)
+        //! \see QFile::QFile(const QString &)
         CAtomicFile(const QString &filename) : QFile(filename) {}
 
-        //! \copydoc QFile::~QFile
+        //! \see QFile::~QFile
         ~CAtomicFile() override;
 
-        //! \copydoc QFile::open
+        //! \reimplemented
         //! Just before opening the file, the filename is changed so we actually write to a temporary file.
         bool open(OpenMode mode) override;
 
-        //! \copydoc QFileDevice::close
+        //! \reimplemented
         //! After closing the file, it is renamed so that it overwrites the target file.
         void close() override;
 
@@ -47,10 +47,10 @@ namespace swift::misc
         //! Closes the file without renaming it.
         void abandon();
 
-        //! \copydoc QFileDevice::error
+        //! \see QFileDevice::error
         FileError error() const;
 
-        //! \copydoc QFileDevice::unsetError
+        //! \see QFileDevice::unsetError
         void unsetError();
 
     private:

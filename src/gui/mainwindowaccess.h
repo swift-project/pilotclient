@@ -20,7 +20,7 @@ namespace swift::gui
     }
 
     /*!
-     * Direct acccess to main window`s status bar, info bar and such
+     * Direct acccess to main window's status bar, info bar and such
      */
     class SWIFT_GUI_EXPORT IMainWindowAccess
     {

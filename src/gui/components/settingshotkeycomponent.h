@@ -83,10 +83,10 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CSettingsHotkeyComponent *config) { m_config = config; }
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
-        //! \copydoc QWizardPage::initializePage
+        //! \reimplemented
         void initializePage() override;
 
     private:

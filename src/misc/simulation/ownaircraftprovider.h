@@ -23,6 +23,12 @@
 #include "misc/simulation/simulatedaircraft.h"
 #include "misc/swiftmiscexport.h"
 
+/*!
+ * \defgroup ownaircraftprovider Own aircraft provider
+ * Functions of the own aircraft provider interface (IOwnAircraftProvider) and
+ * their implementations in the context layer.
+ */
+
 namespace swift::misc
 {
     namespace aviation

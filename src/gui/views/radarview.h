@@ -29,10 +29,10 @@ namespace swift::gui::views
         void zoomEvent(bool zoomIn);
 
     protected:
-        //! \copydoc QWidget::resizeEvent
+        //! \reimplemented
         void resizeEvent(QResizeEvent *event) override;
 
-        //! \copydoc QWidget::wheelEvent
+        //! \reimplemented
         void wheelEvent(QWheelEvent *event) override;
     };
 } // namespace swift::gui::views

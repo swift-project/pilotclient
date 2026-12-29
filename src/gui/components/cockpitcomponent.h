@@ -49,7 +49,7 @@ namespace swift::gui
             void showAudio();
 
         protected:
-            //! \copydoc QWidget::mouseDoubleClickEvent
+            //! \reimplemented
             void mouseDoubleClickEvent(QMouseEvent *event) override;
 
         private:

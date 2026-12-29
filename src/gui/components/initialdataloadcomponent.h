@@ -58,10 +58,10 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CInitialDataLoadComponent *config) { m_config = config; }
 
-        //! \copydoc QWizardPage::initializePage
+        //! \reimplemented
         void initializePage() override;
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

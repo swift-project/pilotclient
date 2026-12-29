@@ -52,7 +52,7 @@ namespace swift::gui::components
         void transponderModeChanged();
 
     protected:
-        //! \copydoc QWidget::resizeEvent
+        //! \reimplemented
         void resizeEvent(QResizeEvent *event) override;
 
     private:

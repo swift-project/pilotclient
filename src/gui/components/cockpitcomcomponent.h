@@ -62,7 +62,7 @@ namespace swift::gui::components
         //! @}
 
     protected:
-        //! \copydoc QWidget::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
     private:

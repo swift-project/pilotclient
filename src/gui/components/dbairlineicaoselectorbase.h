@@ -65,16 +65,16 @@ namespace swift::gui::components
         //! Create a new completer
         virtual QCompleter *createCompleter() = 0;
 
-        //! \copydoc QWidget::dragEnterEvent
+        //! \reimplemented
         void dragEnterEvent(QDragEnterEvent *event) override;
 
-        //! \copydoc QWidget::dragMoveEvent
+        //! \reimplemented
         void dragMoveEvent(QDragMoveEvent *event) override;
 
-        //! \copydoc QWidget::dragLeaveEvent
+        //! \reimplemented
         void dragLeaveEvent(QDragLeaveEvent *event) override;
 
-        //! \copydoc QWidget::dropEvent
+        //! \reimplemented
         void dropEvent(QDropEvent *event) override;
 
         QScopedPointer<QCompleter> m_completer; //!< completer used

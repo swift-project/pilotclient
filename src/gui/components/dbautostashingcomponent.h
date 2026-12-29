@@ -73,10 +73,10 @@ namespace swift::gui
             void updateProgressIndicator(int percent) override;
 
         public slots:
-            //! \copydoc QDialog::accept
+            //! \reimplemented
             void accept() override;
 
-            //! \copydoc QDialog::exec
+            //! \reimplemented
             int exec() override;
 
             //! Show last result

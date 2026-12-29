@@ -40,10 +40,10 @@ namespace swift::gui
         void returnPressedUnemptyLine();
 
     protected:
-        //! \copydoc QLineEdit::keyPressEvent
+        //! \reimplemented
         void keyPressEvent(QKeyEvent *event) override;
 
-        //! \copydoc QLineEdit::keyPressEvent
+        //! \reimplemented
         void contextMenuEvent(QContextMenuEvent *event) override;
 
     private:

@@ -29,7 +29,7 @@ namespace swift::gui::models
         //! Destructor
         ~CClientListModel() override = default;
 
-        //! \copydoc QAbstractListModel::data()
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
     };
 } // namespace swift::gui::models

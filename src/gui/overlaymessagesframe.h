@@ -388,7 +388,7 @@ namespace swift::gui
             return true;
         }
 
-        //! \copydoc QFrame::keyPressEvent
+        //! \reimplemented
         void keyPressEvent(QKeyEvent *event) override
         {
             if (m_overlayMessages && event->key() == Qt::Key_Escape)
@@ -402,7 +402,7 @@ namespace swift::gui
             }
         }
 
-        //! \copydoc QFrame::resizeEvent
+        //! \reimplemented
         void resizeEvent(QResizeEvent *event) override
         {
             WIDGET::resizeEvent(event);

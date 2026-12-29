@@ -34,10 +34,10 @@ namespace swift::core::afv::audio
         //! Stop
         void stop();
 
-        //! \copydoc QIODevice::readData
+        //! \reimplemented
         qint64 readData(char *data, qint64 maxlen) override;
 
-        //! \copydoc QIODevice::writeData
+        //! \reimplemented
         qint64 writeData(const char *data, qint64 len) override;
 
     signals:
