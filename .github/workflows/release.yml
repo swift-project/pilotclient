@@ -12,7 +12,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-24.04
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'swift-project/pilotclient' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

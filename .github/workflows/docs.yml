@@ -30,6 +30,7 @@ jobs:
 
   publish_doxygen:
     needs: build_doxygen
+    if: github.repository == 'swift-project/pilotclient' # forks have no GitHub pages setup
     runs-on: ubuntu-26.04
     permissions:
       id-token: write
