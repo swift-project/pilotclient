@@ -46,7 +46,7 @@ jobs:
         run: |
           echo "value=$(python3 -u scripts/utils.py --version)" >>$GITHUB_OUTPUT
       - name: Remove artifacts
-        uses: swift-project/delete-artifact@swift
+        uses: swift-project/delete-artifact@efe0ff3bb58545a85e4416b9085ad93216c88e62
         with:
           name: |
             xswiftbus-thin-*
@@ -251,7 +251,7 @@ jobs:
         env:
           VATSIM_ID: ${{ secrets.VATSIM_ID }}
           VATSIM_KEY: ${{ secrets.VATSIM_KEY }}
-      - uses: swift-project/setup-cpp@swift
+      - uses: swift-project/setup-cpp@df5d21a5dd12577254a9748fddf23e075a4a7ddc
       - name: Build swift (without symbols)
         if: ${{ env.do_symbols != 'true' }}
         run: |
@@ -410,7 +410,7 @@ jobs:
         env:
           VATSIM_ID: ${{ secrets.VATSIM_ID }}
           VATSIM_KEY: ${{ secrets.VATSIM_KEY }}
-      - uses: swift-project/setup-cpp@swift
+      - uses: swift-project/setup-cpp@df5d21a5dd12577254a9748fddf23e075a4a7ddc
       - name: Build swift (without symbols)
         if: ${{ env.do_symbols != 'true' }}
         shell: cmd
@@ -551,7 +551,7 @@ jobs:
         env:
           VATSIM_ID: ${{ secrets.VATSIM_ID }}
           VATSIM_KEY: ${{ secrets.VATSIM_KEY }}
-      - uses: swift-project/setup-cpp@swift
+      - uses: swift-project/setup-cpp@df5d21a5dd12577254a9748fddf23e075a4a7ddc
       - name: Build swift (without symbols)
         if: ${{ env.do_symbols != 'true' }}
         run: |
@@ -612,7 +612,7 @@ jobs:
           name: xswiftbus-fat-allos-${{ needs.preBuild.outputs.version }}
           path: xswiftbus-fat-allos-*
       - name: Remove xswiftbus-thin artifacts
-        uses: swift-project/delete-artifact@swift
+        uses: swift-project/delete-artifact@efe0ff3bb58545a85e4416b9085ad93216c88e62
         with:
           name: xswiftbus-thin-*
 
