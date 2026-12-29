@@ -577,6 +577,7 @@ jobs:
         if: always()
         run: sudo wg-quick down wg0 || true
 
+  # Required status check for main. The name must match the ruleset and the job in pr.yml
   postBuild:
     runs-on: ubuntu-24.04
     needs: [preBuild, checks, clang-tidy, buildLinux, buildWin64, buildMacOS]
