@@ -105,7 +105,6 @@ jobs:
           version: ${{ env.qt_version }}
           modules: 'qtmultimedia'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-          cache: true
       - name: Install dependencies
         if: ${{ steps.check_need_clang_tidy.outputs.should_run_clang_tidy == 'true' }}
         run: |
@@ -182,18 +181,10 @@ jobs:
           version: ${{ env.qt_version }}
           modules: 'qtmultimedia'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-          cache: true
       - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
         with:
           version: "1.20.1"
-      - name: Cache InstallBuilder
-        id: cache-bitrock
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/installbuilder.run
-          key: installbuilder-${{ env.bitrock_version }}-linux-x64
       - name: Download InstallBuilder
-        if: steps.cache-bitrock.outputs.cache-hit != 'true'
         run: |
           wget --retry-connrefused -t 10 -w 10 -T 60 -O ~/installbuilder.run ${{ env.bitrock_url }}/installbuilder-${{ env.bitrock_version }}-linux-x64-installer.run
           echo "${{ env.installbuilder_hash_linux }}  $HOME/installbuilder.run" | sha256sum -c -
@@ -336,27 +327,18 @@ jobs:
           modules: 'qtmultimedia'
           arch: win64_msvc2022_64
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-          cache: true
       - name: Install Qt debug info
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
         with:
           version: ${{ env.qt_version }}
           arch: win64_msvc2022_64
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-          cache: true
           modules: debug_info
           extra: --archives qtbase
       - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
         with:
           version: "1.20.1"
-      - name: Cache InstallBuilder
-        id: cache-bitrock
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: C:\installbuilder.exe
-          key: installbuilder-${{ env.bitrock_version }}-windows-x64
       - name: Download InstallBuilder
-        if: steps.cache-bitrock.outputs.cache-hit != 'true'
         shell: C:\msys64\usr\bin\bash.exe -le {0}
         run: |
           wget --retry-connrefused -t 10 -w 10 -T 60 -O /c/installbuilder.exe ${{ env.bitrock_url }}/installbuilder-${{ env.bitrock_version }}-windows-x64-installer.exe
@@ -480,18 +462,10 @@ jobs:
           version: ${{ env.qt_version }}
           modules: 'qtmultimedia'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-          cache: true
       - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
         with:
           version: "1.20.1"
-      - name: Cache InstallBuilder
-        id: cache-bitrock
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/installbuilder.dmg
-          key: installbuilder-${{ env.bitrock_version }}-osx
       - name: Download InstallBuilder
-        if: steps.cache-bitrock.outputs.cache-hit != 'true'
         run: |
           wget --retry-connrefused -t 10 -w 10 -T 60 -O $HOME/installbuilder.dmg ${{ env.bitrock_url }}/installbuilder-${{ env.bitrock_version }}-osx-installer.dmg
           echo "${{ env.installbuilder_hash_macos }}  $HOME/installbuilder.dmg" | sha256sum -c -
