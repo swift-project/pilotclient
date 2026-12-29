@@ -12,6 +12,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   do_symbols:    ${{ github.event_name == 'merge_group' }}
   qt_version:    &qt_version 6.12.1
@@ -27,6 +30,9 @@ jobs:
 
   preBuild:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write # to delete artifacts
     outputs:
       version: ${{ steps.version.outputs.value }}
 
@@ -580,6 +586,9 @@ jobs:
   # Required status check for main. The name must match the ruleset and the job in pr.yml
   postBuild:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write # to delete artifacts
     needs: [preBuild, checks, clang-tidy, buildLinux, buildWin64, buildMacOS]
     if: always()
     steps:
@@ -609,6 +618,8 @@ jobs:
 
   notify:
     runs-on: ubuntu-24.04
+    permissions:
+      checks: read
     needs: [preBuild, checks, clang-tidy, buildLinux, buildWin64, buildMacOS, postBuild]
     if: always()
 
