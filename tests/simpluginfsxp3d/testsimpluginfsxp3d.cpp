@@ -5,7 +5,7 @@
 
 /*!
  * \file
- * \ingroup testsimplugin
+ * \ingroup  testpluginsfsxp3d
  */
 
 #include "testsimpluginfsxp3d.h"

@@ -60,7 +60,7 @@ namespace swift::misc::simulation::settings
         //! \copydoc swift::misc::TSettingTrait::key
         static const char *key() { return "fgswiftbus/settings"; }
 
-        //! \copydoc swift::core::TSettingTrait::humanReadable
+        //! \copydoc swift::misc::TSettingTrait::humanReadable
         static const QString &humanReadable()
         {
             static const QString name("FGSwiftBus");

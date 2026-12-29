@@ -45,7 +45,7 @@ namespace swift::gui::models
         //! Adjust order column depending on messages
         void adjustOrderColumn(const swift::misc::CStatusMessageList &messages);
 
-        //! \copydoc QAbstractItemModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
 
         //! Currently sorted by timestamp or by order

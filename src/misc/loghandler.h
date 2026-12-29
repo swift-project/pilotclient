@@ -179,7 +179,7 @@ namespace swift::misc
         }
 
     protected:
-        //! \copydoc QObject::connectNotify
+        //! \reimplemented
         void connectNotify(const QMetaMethod &signal) override
         {
             if (signal == QMetaMethod::fromSignal(&CLogPatternHandler::messageLogged))
@@ -188,7 +188,7 @@ namespace swift::misc
             }
         }
 
-        //! \copydoc QObject::disconnectNotify
+        //! \reimplemented
         void disconnectNotify(const QMetaMethod &signal) override
         {
             if (signal == QMetaMethod::fromSignal(&CLogPatternHandler::messageLogged))

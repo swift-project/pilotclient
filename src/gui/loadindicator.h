@@ -54,10 +54,10 @@ namespace swift::gui
         //! \sa setColor
         const QColor &getColor() const { return m_color; }
 
-        //! \copydoc QWidget::sizeHint
+        //! \reimplemented
         QSize sizeHint() const override;
 
-        //! \copydoc QWidget::heightForWidth
+        //! \reimplemented
         int heightForWidth(int w) const override;
 
         //! Paint to another painter
@@ -95,10 +95,10 @@ namespace swift::gui
         void setColor(const QColor &color);
 
     protected:
-        //! \copydoc QWidget::timerEvent
+        //! \reimplemented
         void timerEvent(QTimerEvent *event) override;
 
-        //! \copydoc QWidget::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
         //! Is parent widget visible?

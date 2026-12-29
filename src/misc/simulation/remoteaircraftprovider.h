@@ -29,6 +29,12 @@
 #include "misc/simulation/simulatedaircraftlist.h"
 #include "misc/swiftmiscexport.h"
 
+/*!
+ * \defgroup remoteaircraftprovider Remote aircraft provider
+ * Functions of the remote aircraft provider interface (IRemoteAircraftProvider) and
+ * their implementations (including the dummy provider).
+ */
+
 namespace swift::misc
 {
     namespace geo

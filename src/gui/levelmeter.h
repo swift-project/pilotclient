@@ -39,7 +39,7 @@ namespace swift::gui
         //! Destructor
         ~CLevelMeter() override;
 
-        //! \copydoc QWidget::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
         //! Clean up

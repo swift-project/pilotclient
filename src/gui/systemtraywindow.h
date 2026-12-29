@@ -62,10 +62,10 @@ namespace swift::gui
                             int millisecondsTimeoutHint = 10000);
 
     protected:
-        //! \copydoc QMainWindow::changeEvent
+        //! \reimplemented
         void changeEvent(QEvent *event) override;
 
-        //! \copydoc QMainWindow::closeEvent
+        //! \reimplemented
         void closeEvent(QCloseEvent *event) override;
 
     private:

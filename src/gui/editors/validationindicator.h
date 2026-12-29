@@ -59,7 +59,7 @@ namespace swift::gui::editors
         void clear();
 
     protected:
-        //! \copydoc QFrame::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *paintEvent) override;
 
     private:

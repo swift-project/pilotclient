@@ -90,19 +90,19 @@ protected:
     //! \name QMainWindow events
     //! @{
 
-    //! \copydoc QMainWindow::mouseMoveEvent
+    //! \reimplemented
     void mouseMoveEvent(QMouseEvent *event) override;
 
-    //! \copydoc QMainWindow::mousePressEvent
+    //! \reimplemented
     void mousePressEvent(QMouseEvent *event) override;
 
-    //! \copydoc QMainWindow::mouseReleaseEvent
+    //! \reimplemented
     void mouseReleaseEvent(QMouseEvent *event) override;
 
-    //! \copydoc QMainWindow::closeEvent
+    //! \reimplemented
     void closeEvent(QCloseEvent *event) override;
 
-    //! \copydoc QMainWindow::changeEvent
+    //! \reimplemented
     void changeEvent(QEvent *event) override;
     //! @}
 

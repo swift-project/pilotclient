@@ -59,7 +59,7 @@ namespace swift::gui::components
         bool isLoadInProgress() const { return m_loadInProgress; }
 
     protected:
-        //! \copydoc QWidget::resizeEvent
+        //! \reimplemented
         void resizeEvent(QResizeEvent *event) override;
 
     private:

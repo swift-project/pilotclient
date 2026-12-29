@@ -29,15 +29,15 @@ namespace swift::core
         //! Constructor
         explicit CCookieManager(QObject *parent = nullptr);
 
-        //! \copydoc QNetworkCookieJar::setCookiesFromUrl
+        //! \reimplemented
         //! \threadsafe
         bool setCookiesFromUrl(const QList<QNetworkCookie> &cookies, const QUrl &url) override;
 
-        //! \copydoc QNetworkCookieJar::cookiesForUrl
+        //! \reimplemented
         //! \threadsafe
         QList<QNetworkCookie> cookiesForUrl(const QUrl &url) const override;
 
-        //! \copydoc QNetworkCookieJar::deleteCookie
+        //! \reimplemented
         //! \threadsafe
         bool deleteCookie(const QNetworkCookie &cookie) override;
 
@@ -45,11 +45,11 @@ namespace swift::core
         //! \threadsafe
         void deleteAllCookies();
 
-        //! \copydoc QNetworkCookieJar::insertCookie
+        //! \reimplemented
         //! \threadsafe
         bool insertCookie(const QNetworkCookie &cookie) override;
 
-        //! \copydoc QNetworkCookieJar::updateCookie
+        //! \reimplemented
         //! \threadsafe
         bool updateCookie(const QNetworkCookie &cookie) override;
 

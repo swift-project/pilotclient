@@ -58,7 +58,7 @@ namespace swift::misc
         CRegularThread &operator=(CRegularThread &&) = delete;
 
     protected:
-        //! \copydoc QThread::run
+        //! \reimplemented
         void run() override;
 
     private:

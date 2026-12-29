@@ -119,7 +119,7 @@ namespace swift::gui::components
         //! Set config
         void setConfigComponent(CInstallXSwiftBusComponent *config) { m_config = config; }
 
-        //! \copydoc QWizardPage::validatePage
+        //! \reimplemented
         bool validatePage() override;
 
     private:

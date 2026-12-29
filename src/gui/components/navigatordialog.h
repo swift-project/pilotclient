@@ -77,25 +77,25 @@ namespace swift::gui::components
         //! \name Base class events
         //! @{
 
-        //! \copydoc QDialog::mouseMoveEvent
+        //! \reimplemented
         void mouseMoveEvent(QMouseEvent *event) override;
 
-        //! \copydoc QDialog::mousePressEvent
+        //! \reimplemented
         void mousePressEvent(QMouseEvent *event) override;
 
-        //! \copydoc QDialog::mouseReleaseEvent
+        //! \reimplemented
         void mouseReleaseEvent(QMouseEvent *event) override;
 
-        //! \copydoc QDialog::changeEvent
+        //! \reimplemented
         void changeEvent(QEvent *evt) override;
 
         //! \copydoc CEnableForFramelessWindow::windowFlagsChanged
         void windowFlagsChanged() override;
 
-        //! \copydoc QDialog::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
-        //! \copydoc QDialog::enterEvent
+        //! \reimplemented
         void enterEvent(QEnterEvent *event) override;
         //! @}
 

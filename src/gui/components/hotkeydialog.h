@@ -78,7 +78,7 @@ namespace swift::gui::components
         //! Init style sheet
         void initStyleSheet();
 
-        //! \copydoc QDialog::accept
+        //! \reimplemented
         void accept() override;
 
         //! Runs the hotkey dialog and returns the result

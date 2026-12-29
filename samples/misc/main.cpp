@@ -19,7 +19,7 @@
 #include "misc/directoryutils.h"
 
 //! \file
-//! \ingroup samplekmisc
+//! \ingroup samplemisc
 
 using namespace swift::misc;
 using namespace swift::sample;

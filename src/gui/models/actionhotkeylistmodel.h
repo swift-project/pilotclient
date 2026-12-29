@@ -36,25 +36,25 @@ namespace swift::gui::models
         //! Destructor
         ~CActionHotkeyListModel() override = default;
 
-        //! \copydoc QAbstractTableModel::rowCount
+        //! \reimplemented
         int rowCount(const QModelIndex &parent = QModelIndex()) const override;
 
-        //! \copydoc QAbstractTableModel::columnCount
+        //! \reimplemented
         int columnCount(const QModelIndex &parent = QModelIndex()) const override;
 
-        //! \copydoc QAbstractTableModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
-        //! \copydoc QAbstractTableModel::setData
+        //! \reimplemented
         bool setData(const QModelIndex &index, const QVariant &var, int role) override;
 
-        //! \copydoc QAbstractTableModel::headerData
+        //! \reimplemented
         QVariant headerData(int section, Qt::Orientation orientation, int role) const override;
 
-        //! \copydoc QAbstractTableModel::insertRows
+        //! \reimplemented
         bool insertRows(int position, int rows, const QModelIndex &index) override;
 
-        //! \copydoc QAbstractTableModel::removeRows
+        //! \reimplemented
         bool removeRows(int position, int rows, const QModelIndex &index) override;
 
         //! Clear model

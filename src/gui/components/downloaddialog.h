@@ -53,7 +53,7 @@ namespace swift::gui::components
         void showAndStartDownloading();
 
     protected:
-        //! \copydoc QDialog::accept
+        //! \reimplemented
         void accept() override;
 
     private:

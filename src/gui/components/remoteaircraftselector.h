@@ -53,7 +53,7 @@ namespace swift::gui::components
         void changedCallsign();
 
     protected:
-        //! \copydoc QWidget::showEvent
+        //! \reimplemented
         void showEvent(QShowEvent *event) override;
 
     private:

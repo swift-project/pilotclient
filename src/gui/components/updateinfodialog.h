@@ -34,7 +34,7 @@ namespace swift::gui::components
         //! A new version existing?
         bool isNewVersionAvailable() const;
 
-        //! \copydoc QDialog::exec
+        //! \reimplemented
         int exec() override;
 
     private:

@@ -62,7 +62,7 @@ namespace swift::gui::components
         //! Airport has been changed
         void changedAirport(const swift::misc::aviation::CAirport &airport);
 
-        //! \copydoc QLineEdit::editingFinished
+        //! \see QLineEdit::editingFinished
         void editingFinished();
 
     private:

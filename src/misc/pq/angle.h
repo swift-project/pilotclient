@@ -28,7 +28,7 @@ namespace swift::misc::physical_quantities
         //! Init by double value
         CAngle(double value, const CAngleUnit &unit) : CPhysicalQuantity(value, unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CAngle(const QString &unitString) : CPhysicalQuantity(unitString) {}
 
         //! Value as individual values

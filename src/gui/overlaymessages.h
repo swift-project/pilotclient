@@ -188,7 +188,7 @@ namespace swift::gui
         //! Show message
         void display(std::chrono::milliseconds timeout = std::chrono::milliseconds(0));
 
-        //! \copydoc QFrame::keyPressEvent
+        //! \reimplemented
         void keyPressEvent(QKeyEvent *event) override;
 
     private:

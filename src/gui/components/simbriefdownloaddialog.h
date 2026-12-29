@@ -35,7 +35,7 @@ namespace swift::gui::components
         //! Set UI values from data
         void setSimBriefData(const swift::misc::aviation::CSimBriefData &data);
 
-        //! \copydoc QDialog::exec
+        //! \reimplemented
         int exec() override;
 
     private:

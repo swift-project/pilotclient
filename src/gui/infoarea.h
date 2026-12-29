@@ -164,13 +164,13 @@ namespace swift::gui
         //! Constructor
         explicit CInfoArea(QWidget *parent = nullptr);
 
-        //! \copydoc QWidget::closeEvent
+        //! \reimplemented
         void closeEvent(QCloseEvent *event) override;
 
-        //! \copydoc QWidget::paintEvent
+        //! \reimplemented
         void paintEvent(QPaintEvent *event) override;
 
-        //! \copydoc QWidget::keyPressEvent
+        //! \reimplemented
         //! \remarks nor fully sufficient, as the info area is hardly having focus
         void keyPressEvent(QKeyEvent *event) override;
 

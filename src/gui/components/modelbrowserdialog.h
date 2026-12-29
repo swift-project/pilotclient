@@ -29,7 +29,7 @@ namespace swift::gui::components
         //! Destructor
         ~CModelBrowserDialog() override;
 
-        //! \copydoc QDialog::closeEvent
+        //! \reimplemented
         void done(int r) override;
 
     private:

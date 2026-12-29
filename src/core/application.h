@@ -231,10 +231,8 @@ namespace swift::core
         //! \name cmd line args and parsing of command line options
         //! @{
 
-        //! \copydoc QCommandLineParser::addOption
         bool addParserOption(const QCommandLineOption &option);
 
-        //! \copydoc QCommandLineParser::addOptions
         bool addParserOptions(const QList<QCommandLineOption> &options);
 
         //! CMD line argument for DBus address

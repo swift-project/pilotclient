@@ -29,7 +29,7 @@ namespace swift::misc::physical_quantities
             this->switchUnit(switchUnit);
         }
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CLength(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 

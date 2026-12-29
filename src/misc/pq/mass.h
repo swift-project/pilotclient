@@ -24,7 +24,7 @@ namespace swift::misc::physical_quantities
         //! Init by double value
         CMass(double value, const CMassUnit &unit) : CPhysicalQuantity(value, unit) {}
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CMass(const QString &unitString) : CPhysicalQuantity(unitString) {}
     };
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR LicenseRef-swift-pilot-client-1
 
 //! \file
-//! \ingroup samplekmiscquantities
+//! \ingroup samplemiscquantities
 
 #include "samplesphysicalquantities.h"
 

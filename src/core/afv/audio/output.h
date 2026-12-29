@@ -39,19 +39,19 @@ namespace swift::core::afv::audio
         void outputVolumeStream(const OutputVolumeStreamArgs &args);
 
     protected:
-        //! \copydoc QIODevice::bytesAvailable
+        //! \reimplemented
         qint64 bytesAvailable() const override;
 
-        //! \copydoc QIODevice::readData
+        //! \reimplemented
         qint64 readData(char *data, qint64 maxlen) override;
 
-        //! \copydoc QIODevice::writeData
+        //! \reimplemented
         qint64 writeData(const char *data, qint64 len) override;
 
-        //! \copydoc QIODevice::isSequential
+        //! \reimplemented
         bool isSequential() const override { return true; }
 
-        //! \copydoc QIODevice::atEnd
+        //! \reimplemented
         bool atEnd() const override { return false; }
 
     private:

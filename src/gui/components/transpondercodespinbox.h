@@ -22,7 +22,7 @@ namespace swift::gui::components
         //! Constructor
         explicit CTransponderCodeSpinBox(QWidget *parent = nullptr);
 
-        //! \copydoc QDoubleSpinBox::textFromValue
+        //! \reimplemented
         QString textFromValue(int value) const override;
     };
 } // namespace swift::gui::components

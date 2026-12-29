@@ -41,22 +41,22 @@ namespace swift::gui::models
         //! Destructor
         ~CActionModel() override;
 
-        //! \copydoc QAbstractItemModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
 
-        //! \copydoc QAbstractItemModel::flags
+        //! \reimplemented
         Qt::ItemFlags flags(const QModelIndex &index) const override;
 
-        //! \copydoc QAbstractItemModel::index
+        //! \reimplemented
         QModelIndex index(int row, int column, const QModelIndex &parent = QModelIndex()) const override;
 
-        //! \copydoc QAbstractItemModel::parent
+        //! \reimplemented
         QModelIndex parent(const QModelIndex &index) const override;
 
-        //! \copydoc QAbstractItemModel::rowCount
+        //! \reimplemented
         int rowCount(const QModelIndex &parent = QModelIndex()) const override;
 
-        //! \copydoc QAbstractItemModel::columnCount
+        //! \reimplemented
         int columnCount(const QModelIndex &parent = QModelIndex()) const override;
 
     private:

@@ -50,7 +50,7 @@ protected:
     //! \name QMainWindow events
     //! @{
 
-    //! \copydoc QMainWindow::closeEvent
+    //! \reimplemented
     void closeEvent(QCloseEvent *event) override;
     //! @}
 

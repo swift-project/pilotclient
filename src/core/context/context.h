@@ -21,6 +21,12 @@ namespace swift::misc
 {
     class CLogCategoryList;
 }
+/*!
+ * \defgroup crosscontextfunction Cross-context functions
+ * Slots and handlers that react to events or state changes from other context
+ * classes (e.g. network, own aircraft, simulator), used to coordinate the contexts.
+ */
+
 namespace swift::core::context
 {
     class IContextApplication;

@@ -15,13 +15,13 @@ namespace swift::misc::network::data
     //! Trait for last (most recently) used server and user
     struct TLastServer : public TDataTrait<CServer>
     {
-        //! \copydoc swift::core::TDataTrait::key
+        //! \copydoc swift::misc::TDataTrait::key
         static const char *key() { return "lastserver"; }
 
-        //! \copydoc swift::core::TDataTrait::isPinned
+        //! \copydoc swift::misc::TDataTrait::isPinned
         static constexpr bool isPinned() { return true; }
 
-        //! \copydoc swift::core::TDataTrait::humanReadable
+        //! \copydoc swift::misc::TDataTrait::humanReadable
         static const QString &humanReadable()
         {
             static const QString name("Last used server");

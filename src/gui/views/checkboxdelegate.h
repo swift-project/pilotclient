@@ -35,17 +35,17 @@ namespace swift::gui::views
         //! Destructor
         ~CCheckBoxDelegate() override = default;
 
-        //! \copydoc QItemDelegate::createEditor
+        //! \reimplemented
         QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
                               const QModelIndex &index) const override;
 
-        //! \copydoc QItemDelegate::setEditorData
+        //! \reimplemented
         void setEditorData(QWidget *editor, const QModelIndex &index) const override;
 
-        //! \copydoc QItemDelegate::setModelData
+        //! \reimplemented
         void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override;
 
-        //! \copydoc QItemDelegate::updateEditorGeometry
+        //! \reimplemented
         void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option,
                                   const QModelIndex &index) const override;
 

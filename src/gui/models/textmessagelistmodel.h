@@ -45,7 +45,7 @@ namespace swift::gui::models
         //! Mode
         TextMessageMode getTextMessageMode() const { return m_textMessageMode; }
 
-        //! \copydoc QAbstractItemModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
 
     private:

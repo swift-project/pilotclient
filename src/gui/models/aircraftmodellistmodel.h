@@ -82,7 +82,7 @@ namespace swift::gui::models
         //! Replace models with same model string, or just add
         void replaceOrAddByModelString(const swift::misc::simulation::CAircraftModelList &models);
 
-        //! \copydoc QAbstractItemModel::data
+        //! \reimplemented
         QVariant data(const QModelIndex &index, int role) const override;
 
         //! \copydoc swift::gui::models::CListModelBaseNonTemplate::isOrderable

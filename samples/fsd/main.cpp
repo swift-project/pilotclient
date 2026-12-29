@@ -4,6 +4,11 @@
 //! \file
 //! \ingroup samplefsd
 
+/*!
+ * \defgroup samplefsd Sample FSD
+ * \ingroup samples
+ */
+
 #include <QCoreApplication>
 #include <QThread>
 

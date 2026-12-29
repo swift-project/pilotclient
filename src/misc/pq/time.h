@@ -45,7 +45,7 @@ namespace swift::misc::physical_quantities
         //! By Qt time
         CTime(QTime time, bool negative = false);
 
-        //! \copydoc CPhysicalQuantity(const QString &unitString)
+        //! Init from unit string
         CTime(const QString &unitString) : CPhysicalQuantity(0, CTimeUnit::nullUnit())
         {
             this->parseFromString(unitString);

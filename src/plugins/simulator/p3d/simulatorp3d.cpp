@@ -97,6 +97,7 @@ namespace swift::simplugin::p3d
         }
     }
 
+#ifdef Q_OS_WIN64
     // P3D version with new P3D simconnect functions
     bool CSimulatorP3D::requestElevation(const ICoordinateGeodetic &reference, const CCallsign &callsign)
     {
@@ -247,6 +248,7 @@ namespace swift::simplugin::p3d
 
         return isOk(hr);
     }
+#endif // Q_OS_WIN64
 
     HRESULT CSimulatorP3D::initEventsP3D()
     {
@@ -259,6 +261,7 @@ namespace swift::simplugin::p3d
         return hr;
     }
 
+#ifdef Q_OS_WIN64
     void CSimulatorP3D::removeCamera(fsxcommon::CSimConnectObject &simObject)
     {
         if (!simObject.hasCamera())
@@ -307,6 +310,7 @@ namespace swift::simplugin::p3d
 
         return isOk(hr1, hr2, hr3, hr4);
     }
+#endif
 
     void CSimulatorP3DListener::startImpl()
     {

@@ -300,7 +300,7 @@ namespace swift::gui
             //! Menus
             Menu getMenu() const { return m_menus; }
 
-            //! \copydoc QTableView::setSelectionModel
+            //! \reimplemented
             void setSelectionModel(QItemSelectionModel *model) override;
 
             //! Main application window widget if any
@@ -439,19 +439,19 @@ namespace swift::gui
 
             //! \name Functions from QTableView
             //! @{
-            //! \copydoc QTableView::resizeEvent
+            //! \reimplemented
             void resizeEvent(QResizeEvent *event) override;
 
-            //! \copydoc QTableView::dragEnterEvent
+            //! \reimplemented
             void dragEnterEvent(QDragEnterEvent *event) override;
 
-            //! \copydoc QTableView::dragMoveEvent
+            //! \reimplemented
             void dragMoveEvent(QDragMoveEvent *event) override;
 
-            //! \copydoc QTableView::dragLeaveEvent
+            //! \reimplemented
             void dragLeaveEvent(QDragLeaveEvent *event) override;
 
-            //! \copydoc QTableView::dropEvent
+            //! \reimplemented
             void dropEvent(QDropEvent *event) override;
             //! @}
 
@@ -804,7 +804,7 @@ namespace swift::gui
             //!\copydoc swift::gui::views::CViewBaseNonTemplate::isDropAllowed
             bool isDropAllowed() const override;
 
-            //!\copydoc swift::gui::views::CViewBaseNonTemplate::dropEvent
+            //! \reimplemented
             void dropEvent(QDropEvent *event) override;
 
             //!\copydoc swift::gui::views::CViewBaseNonTemplate::acceptDrop

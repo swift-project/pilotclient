@@ -63,16 +63,16 @@ namespace swift::gui::components
         void colorChanged(const swift::misc::CRgbColor &color);
 
     protected:
-        //! \copydoc QWidget::dragEnterEvent
+        //! \reimplemented
         void dragEnterEvent(QDragEnterEvent *event) override;
 
-        //! \copydoc QWidget::dragMoveEvent
+        //! \reimplemented
         void dragMoveEvent(QDragMoveEvent *event) override;
 
-        //! \copydoc QWidget::dragLeaveEvent
+        //! \reimplemented
         void dragLeaveEvent(QDragLeaveEvent *event) override;
 
-        //! \copydoc QWidget::dropEvent
+        //! \reimplemented
         void dropEvent(QDropEvent *event) override;
 
         //! For dragging the color

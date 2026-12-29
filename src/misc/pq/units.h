@@ -260,7 +260,7 @@ namespace swift::misc::physical_quantities
             return nu;
         }
 
-        //! \copydoc CMeasurementUnit::makeRoundedQStringWithUnit
+        //! Create rounded QString with unit symbol
         QString makeRoundedQStringWithUnit(double value, int digits = -1, bool withGroupSeparator = false,
                                            bool i18n = false) const override;
 
