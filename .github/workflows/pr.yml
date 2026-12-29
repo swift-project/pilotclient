@@ -23,8 +23,12 @@ jobs:
       upload_doxygen: false
       qt_version: *qt_version
 
-  postBuild: # just a job with the same name as in the merge queue build to satisfy requirements
+  # Required status check for main. The name must match the ruleset and the job in build.yml
+  postBuild:
     runs-on: ubuntu-latest
     needs: [checks, doxygen]
+    if: always() # a skipped job would satisfy the required status check
     steps:
-      - run: true
+      - name: Fail if any dependency failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
