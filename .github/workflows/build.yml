@@ -29,7 +29,9 @@ env:
 
 jobs:
 
+  # Forks do not have the required secrets. Skipping this job also skips the build jobs
   preBuild:
+    if: github.repository == 'swift-project/pilotclient'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -61,6 +63,7 @@ jobs:
     uses: ./.github/workflows/reusable_checks.yml
 
   clang-tidy:
+    if: github.repository == 'swift-project/pilotclient'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
@@ -565,7 +568,7 @@ jobs:
       contents: read
       actions: write # to delete artifacts
     needs: [preBuild, checks, clang-tidy, buildLinux, buildWin64, buildMacOS]
-    if: always()
+    if: always() && github.repository == 'swift-project/pilotclient'
     steps:
       - name: Fail if any dependency failed # to avoid merging failing PRs
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
@@ -596,7 +599,7 @@ jobs:
     permissions:
       checks: read
     needs: [preBuild, checks, clang-tidy, buildLinux, buildWin64, buildMacOS, postBuild]
-    if: always()
+    if: always() && github.repository == 'swift-project/pilotclient'
 
     steps:
       - name: Install dependencies
