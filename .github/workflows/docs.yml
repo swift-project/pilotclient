@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (C) swift Project Community / Contributors
 # SPDX-License-Identifier: CC0-1.0
 
-name: Main
+name: Publish docs
 
 on:
   push:
@@ -14,9 +14,9 @@ concurrency:
 env:
   qt_version:    &qt_version 6.12.1
 
-# This job just publishes the latest Doxygen documentation to GitHub pages.
-# Building and releasing the application is done in the merge queue
-# and release workflow
+# This workflow just publishes the latest Doxygen documentation to GitHub pages.
+# The application is built in the merge queue (build.yml) and released
+# with release.yml
 jobs:
 
   build_doxygen:
