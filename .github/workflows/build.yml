@@ -16,7 +16,8 @@ permissions:
   contents: read
 
 env:
-  do_symbols:    ${{ github.event_name == 'merge_group' }}
+  # Manual builds of main can be released as well, so they need symbols too
+  do_symbols:    ${{ github.event_name == 'merge_group' || github.ref == 'refs/heads/main' }}
   qt_version:    &qt_version 6.12.1
   bitrock_version: qt-professional-25.10.1
   bitrock_url:     https://releases.installbuilder.com/installbuilder
