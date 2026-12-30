@@ -25,7 +25,7 @@ env:
   installbuilder_hash_linux: 3dff24cf94af17158cbcb16af41ecf0bb5060ba97d052597f15b987bd5e5b43a
   installbuilder_hash_macos: bffa8b2663c6e9aaaa1ed7cdb41a874d34ff89f22adfab419e172915f8f4ce57
   externals: swift-project/externals
-  externals_sha: b6806ef3ca0f82700898f78a019cb9da04839fe4
+  externals_sha: b2e9ad81bc914aa843d72bd6c50d3ff9123f0166
 
 jobs:
 
