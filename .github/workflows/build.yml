@@ -571,7 +571,7 @@ jobs:
     if: always() && github.repository == 'swift-project/pilotclient'
     steps:
       - name: Fail if any dependency failed # to avoid merging failing PRs
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
         run: exit 1
       - name: Download xswiftbus-thin
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
