@@ -12,3 +12,6 @@ line-length=100
 [ignore-by-author-name]
 regex=dependabot
 ignore=all
+
+[ignore-body-lines]
+regex=^Co-authored-by:
