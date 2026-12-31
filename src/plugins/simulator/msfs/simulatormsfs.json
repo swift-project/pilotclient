@@ -2,6 +2,5 @@
     "identifier" : "org.swift-project.plugins.simulator.msfs",
     "name" : "Flight Simulator 2020",
     "simulator" : "msfs",
-    "description" : "Microsoft Flight Simulator 2020",
-    "config" : "org.swift-project.plugins.simulator.msfs.config"
+    "description" : "Microsoft Flight Simulator 2020"
 }
