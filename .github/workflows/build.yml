@@ -185,7 +185,7 @@ jobs:
           version: ${{ env.qt_version }}
           modules: 'qtmultimedia'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
+      - uses: cargo-bins/cargo-binstall@7798e8ee46eeeed4ee36147331e6e758adb40222
         with:
           version: "1.20.1"
       - name: Download InstallBuilder
@@ -339,7 +339,7 @@ jobs:
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
           modules: debug_info
           extra: --archives qtbase
-      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
+      - uses: cargo-bins/cargo-binstall@7798e8ee46eeeed4ee36147331e6e758adb40222
         with:
           version: "1.20.1"
       - name: Download InstallBuilder
@@ -466,7 +466,7 @@ jobs:
           version: ${{ env.qt_version }}
           modules: 'qtmultimedia'
           aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b'
-      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
+      - uses: cargo-bins/cargo-binstall@7798e8ee46eeeed4ee36147331e6e758adb40222
         with:
           version: "1.20.1"
       - name: Download InstallBuilder
